@@ -253,13 +253,13 @@ h2 { font-size: var(--font-lg); }
 .nav-rail-item.active { background: var(--chrome); color: var(--on-chrome); font-weight: 600; }
 /* 选中态悬停：石墨提亮一档，保持撞色组合不退回品牌红 */
 .nav-rail-item.active:hover { background: var(--chrome-hover); color: var(--on-chrome); }
-/* 用户区：账户下拉菜单容器，定位锚点 */
-.user { position: relative; display: flex; align-items: center; color: var(--text); flex-shrink: 0; }
+/* 账户入口：平板档在顶栏，手机档在导航栏末端；菜单为独立浮层，两条入口共用 */
 .user-chip {
   display: inline-flex; align-items: center; gap: var(--space-2);
   padding: var(--space-2) var(--space-2);
   border: var(--border-width) solid transparent; border-radius: var(--radius-sm);
   background: transparent; color: var(--text); cursor: pointer;
+  flex-shrink: 0;
 }
 .user-chip:hover { background: var(--surface-subtle); }
 .user-chip[aria-expanded='true'] { background: var(--surface-subtle); border-color: var(--border); }
@@ -267,14 +267,23 @@ h2 { font-size: var(--font-lg); }
 .user-caret { color: var(--text-muted); transition: transform var(--duration-fast) var(--ease-out); }
 .user-caret.open { transform: rotate(180deg); }
 .user-menu {
-  position: absolute; top: calc(100% + var(--space-2)); right: 0; z-index: var(--z-overlay);
-  min-width: 160px;
+  position: fixed; top: calc(var(--safe-top) + var(--layout-topbar-height) + var(--space-2)); right: var(--space-3);
+  z-index: var(--z-overlay);
+  min-width: 200px;
   background: var(--panel); color: var(--text);
   border: var(--border-width) solid var(--border-strong);
   border-radius: var(--radius-md); box-shadow: var(--shadow-float);
   padding: var(--space-1);
   display: flex; flex-direction: column;
 }
+/* 手机档顶栏退场后，菜单头行补回店名与当前角色，避免丢失上下文 */
+.user-menu-head {
+  display: flex; flex-direction: column; gap: var(--space-0_5);
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-1);
+  border-bottom: var(--border-width) solid var(--border);
+}
+.user-menu-head strong { font-size: var(--font-sm); }
 .user-menu-item {
   display: flex; align-items: center; gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
@@ -286,6 +295,33 @@ h2 { font-size: var(--font-lg); }
 .user-menu-item.danger { color: var(--danger); }
 .user-menu-item.danger:hover { background: var(--danger-subtle); }
 .user-menu-sep { height: var(--border-width); background: var(--border); margin: var(--space-1) var(--space-2); }
+
+/* 手机横屏图标栏放不下的次级入口：收进底部「更多」面板。
+   桌面/平板不出现这两个入口，导航栏内直接铺开全部业务视图。 */
+.nav-more-trigger, .rail-account { display: none; }
+.nav-more-mask {
+  position: fixed; inset: 0; z-index: var(--z-overlay);
+  background: var(--overlay-scrim);
+  display: flex; align-items: flex-end;
+}
+.nav-more {
+  width: 100%;
+  display: flex; flex-direction: column; gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) calc(var(--safe-bottom) + var(--space-4));
+  background: var(--panel); color: var(--text);
+  border-top: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+.nav-more-head { font-size: var(--font-xs); font-weight: 600; color: var(--text-muted); }
+.nav-more-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.nav-more-item {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--space-1); min-height: calc(var(--touch-target-min) + var(--space-3));
+  border: var(--border-width) solid var(--border); border-radius: var(--radius-sm);
+  background: var(--panel); color: var(--text); font-size: var(--font-sm);
+}
+.nav-more-item.active { background: var(--chrome); border-color: var(--chrome); color: var(--on-chrome); font-weight: 600; }
+.nav-more-item:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
 .banner {
   background: var(--warning-subtle);
@@ -449,8 +485,9 @@ h2 { font-size: var(--font-lg); }
 .pos-card-meta { color: var(--muted); font-size: var(--font-xs); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pos-empty { grid-column: 1 / -1; }
 
-/* 手机版购物车覆盖层控件：基础（平板双栏常驻）隐藏，手机横屏档启用 */
+/* 手机版购物车覆盖层控件：基础（平板双栏常驻）隐藏，手机档启用 */
 .cart-fab { display: none; }
+.cart-scrim { display: none; }
 .cart-close { display: none; }
 
 /* 收银页通用页头与组件骨架：行业页各自写文案，这里只管对齐与触控尺度 */
@@ -1265,75 +1302,128 @@ input, textarea, select {
 }
 
 /* 手机横屏（Android 主力场景，全设备锁横屏）：以「短边高度 ≤620px」单判据识别——
-   普通手机横屏 340~420dp、8 寸小平板横屏约 530dp 都落进本档，宽度不参与判别
-   （低密度大屏手机的 dp 宽可能超 959，双条件会把它漏进平板档，布局过挤）。
-   顶栏与两栏收窄，把高度还给商品与购物车；平板横屏短边 ≥621px 不受影响。 */
+   普通手机横屏 340~420dp、8 寸小平板横屏约 530dp 都落进本档，宽度不参与判别。
+   骨架原则：竖向空间最稀缺——顶栏退场，导航改左侧竖排图标栏（只占宽度不占高度），
+   收银页商品区独占全宽，购物车改全高右侧抽屉；不再做字号降档。 */
 @media (orientation: landscape) and (max-height: 620px) {
-  /* 手机字号档：语义层整体降一档（14→13、16→14、18→15、20→16），
-     全站引用 --font-* 的地方自动生效，组件层零改动；小字档（10/12/13px）保持不动 */
-  :root {
-    --font-base: 13px;
-    --font-md: 14px;
-    --font-lg: 15px;
-    --font-xl: 16px;
-  }
-  .topbar {
-    height: var(--layout-topbar-height-compact);
-    padding: 0 var(--space-2);
-    gap: var(--space-2);
-  }
-  .logo { font-size: var(--font-sm); gap: var(--space-1); }
-  /* 手机档导航转底部栏（Square 式 5-tab 形态）：图标+小字横滑，拇指热区；结构同竖屏备用档 */
-  .shell-body { flex-direction: column; }
-  .shell-main { order: 1; }
+  /* 顶栏退场：店名与账户收进导航栏「我的」，把 48px 高度全部还给业务内容 */
+  .topbar { display: none; }
+  .shell-body { flex-direction: row; }
+
+  /* 导航：左侧图标栏，主入口常驻；放不下的次级入口收进「更多」底部面板 */
   .nav-rail {
-    order: 2;
-    width: 100%;
-    flex-direction: row;
+    order: 0;
+    width: var(--layout-nav-rail-phone);
+    flex-direction: column;
     justify-content: flex-start;
-    border-right: 0;
-    border-top: var(--border-width) solid var(--border);
-    padding: var(--space-1);
-    padding-bottom: max(var(--space-1), env(safe-area-inset-bottom));
+    border-right: var(--border-width) solid var(--border);
+    border-top: 0;
+    gap: var(--space-0_5);
+    padding: var(--space-1) var(--space-0_5);
     padding-left: max(var(--space-1), env(safe-area-inset-left));
-    overflow-x: auto; overflow-y: hidden;
+    padding-bottom: max(var(--space-1), env(safe-area-inset-bottom));
+    overflow-x: hidden; overflow-y: auto;
     scrollbar-width: none;
   }
   .nav-rail::-webkit-scrollbar { display: none; }
-  .nav-rail-item { flex: 0 0 auto; min-width: var(--touch-target-min); }
+  .nav-rail-item { width: 100%; min-width: 0; flex: 0 0 auto; padding: var(--space-1) var(--space-0_5); }
   .rail-label { display: block; font-size: var(--font-2xs); }
-  .user-name { max-width: calc(var(--space-8) * 2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .role-tag { display: none; }
+  .nav-secondary { display: none; }
+  .nav-more-trigger { display: flex; }
+  .rail-account { display: flex; margin-top: auto; }
+  .shell-main { order: 1; }
 
-  /* 收银页单列：商品区全宽；购物车降为右侧覆盖层，浮动按钮（cart-fab）开合 */
+  /* 账户菜单：导航在左下，菜单贴栏向上展开 */
+  .user-menu {
+    top: auto;
+    right: auto;
+    left: calc(var(--safe-left) + var(--layout-nav-rail-phone) + var(--space-2));
+    bottom: calc(var(--safe-bottom) + var(--space-2));
+  }
+
+  /* 收银页：商品区独占全宽；购物车为全高右侧抽屉 + 悬浮购物车药丸 */
   .pos-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
     padding: var(--space-2);
   }
+  .panel { padding: var(--space-2); }
+  /* 页头在手机档是纯装饰（行业页标题），高度让给商品网格 */
+  .pos-page-head { display: none; }
+
+  /* 扫码行右端嵌入「手工称重」入口：展开表单是浮层，关闭时零布局占用 */
+  .pos-catalog-wrap { position: relative; }
+  .scan-search .input { padding-right: calc(var(--pos-touch-size) * 2 + var(--space-2)); }
+  .scan-hint { display: none; }
+  .scan-spinner { right: calc(var(--pos-touch-size) * 2 + var(--space-2)); }
+  .weigh-entry {
+    position: absolute; top: 0; left: 0; right: 0;
+    margin: 0; padding: 0; border: 0;
+    pointer-events: none; z-index: var(--z-popover);
+  }
+  .weigh-toggle {
+    display: flex; align-items: center; justify-content: center;
+    width: calc(var(--pos-touch-size) * 2); margin-left: auto; height: var(--pos-touch-size);
+    min-height: var(--pos-touch-size);
+    background: var(--panel); color: var(--text);
+    border: var(--border-width) solid var(--border); border-left: 0;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    font-size: var(--font-xs); pointer-events: auto;
+  }
+  .weigh-form {
+    position: absolute; top: calc(100% + var(--space-1)); left: 0; right: 0;
+    margin: 0; padding: var(--space-2);
+    background: var(--panel); border: var(--border-width) solid var(--border);
+    border-radius: var(--radius-sm); box-shadow: var(--shadow-float);
+    pointer-events: auto;
+  }
+  .weigh-form .input { min-height: var(--pos-touch-size); }
+
+  .pos-cat-row { padding-bottom: var(--space-1); }
+  .pos-cat { padding: var(--space-1) var(--space-3); font-size: var(--font-sm); }
+  .pos-grid {
+    grid-template-columns: repeat(auto-fill, minmax(var(--pos-card-min-width-compact), 1fr));
+    gap: var(--space-2);
+  }
+  .pos-card { min-height: var(--pos-card-min-height-compact); padding: var(--space-2); }
+  .pos-card-img { width: var(--pos-card-img-size-compact); height: var(--pos-card-img-size-compact); }
+  .pos-card-name { font-size: var(--font-sm); }
+  .pos-card-meta { display: none; }
+
+  /* 购物车抽屉：全高（盖住图标栏），行项改两行排布，结算区钉底 */
+  .cart-scrim {
+    display: block;
+    position: fixed; inset: 0; z-index: var(--z-popover);
+    background: var(--overlay-scrim);
+  }
   .cart-panel {
     position: fixed;
-    top: var(--layout-topbar-height-compact);
-    right: 0;
-    bottom: calc(var(--touch-target-min) + var(--space-2));
-    width: min(340px, 86vw);
+    top: 0; right: 0; bottom: 0;
+    width: min(var(--layout-cart-sheet-phone), 92vw);
     max-height: none;
     z-index: var(--z-overlay);
     transform: translateX(105%);
     transition: transform var(--duration-fast);
-    border-radius: var(--radius-md) 0 0 var(--radius-md);
+    border: 0; border-left: var(--border-width) solid var(--border);
+    border-radius: 0;
     box-shadow: var(--shadow-float);
+    padding-top: calc(var(--safe-top) + var(--space-2));
+    padding-bottom: calc(var(--safe-bottom) + var(--space-2));
   }
   .cart-panel.cart-open { transform: translateX(0); }
   .cart-close { display: inline-flex; }
   .cart-fab {
     position: fixed;
     right: var(--space-3);
-    bottom: calc(var(--touch-target-min) + var(--space-3));
-    display: flex; align-items: center; justify-content: center;
-    width: calc(var(--touch-target-min) + var(--space-1)); height: calc(var(--touch-target-min) + var(--space-1));
+    bottom: calc(var(--safe-bottom) + var(--space-3));
+    display: inline-flex; align-items: center; gap: var(--space-1);
+    width: auto; min-width: calc(var(--touch-target-min) + var(--space-1));
+    height: calc(var(--touch-target-min) + var(--space-1));
+    padding: 0 var(--space-3);
     border: 0; border-radius: var(--radius-md);
     background: var(--brand); color: var(--brand-contrast);
+    font-size: var(--font-sm); font-weight: 600;
+    font-variant-numeric: tabular-nums;
     cursor: pointer;
     z-index: var(--z-overlay);
     box-shadow: var(--shadow-float);
@@ -1346,23 +1436,21 @@ input, textarea, select {
     font-size: var(--font-2xs); font-variant-numeric: tabular-nums;
     text-align: center;
   }
-  .panel { padding: var(--space-2); }
-  .pos-page-head { margin-bottom: var(--space-1); }
-  .pos-page-head strong { font-size: var(--font-sm); }
-  .pos-grid {
-    grid-template-columns: repeat(auto-fill, minmax(var(--pos-card-min-width-compact), 1fr));
-    gap: var(--space-2);
-  }
-  .pos-card { min-height: var(--pos-card-min-height-compact); padding: var(--space-2); }
-  .pos-card-img { width: var(--pos-card-img-size-compact); height: var(--pos-card-img-size-compact); }
-  .pos-card-name { font-size: var(--font-sm); }
-  .pos-card-meta, .scan-hint { display: none; }
-  .scan-search .input { padding-right: var(--space-3); }
 
-  .cart-panel h3 { font-size: var(--font-sm); }
-  .cart-line { gap: var(--space-1); padding: var(--space-1) 0; }
-  .cart-total strong { font-size: var(--font-lg); }
-  .cart-foot { gap: var(--space-0_5); }
+  /* 购物车行两行式：名称/数量上下、金额跨两行，抽屉窄也不挤掉商品名 */
+  .cart-panel h3 { font-size: var(--font-sm); flex-wrap: wrap; }
+  .cart-line {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    gap: var(--space-1) var(--space-2);
+    padding: var(--space-2) 0;
+  }
+  .cart-thumb, .cart-thumb-empty { grid-column: 1; grid-row: 1 / span 2; }
+  .line-name { grid-column: 2; grid-row: 1; }
+  .qty-ctrl { grid-column: 2; grid-row: 2; justify-self: start; }
+  .cart-line > .price { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+  .cart-total strong { font-size: var(--font-xl); }
+  .cart-foot { gap: var(--space-1); }
   .pay-quick-row, .pay-methods { flex-wrap: nowrap; overflow-x: auto; }
   .pay-method-btn {
     flex: 0 0 auto;
@@ -1508,9 +1596,16 @@ input, textarea, select {
    导航栏从左侧转到底部（拇指热区，触屏单手操作的拇指可达范围在下半屏）。
    平板竖屏（宽 ≥641px）不进本档，走基础布局——宽度足够两栏并排。 */
 @media (orientation: portrait) and (max-width: 640px) {
-  .topbar { height: var(--layout-topbar-height-compact); padding: 0 var(--space-2); gap: var(--space-2); }
-  .logo { font-size: var(--font-sm); }
-  .role-tag { display: none; }
+  /* 顶栏退场：账户入口并入底部栏「我的」，把高度让给业务内容 */
+  .topbar { display: none; }
+  /* 竖屏底部栏铺开全部入口（宽度不够时横滑），不启用「更多」浮层 */
+  .nav-secondary { display: flex; }
+  .nav-more-trigger { display: none; }
+  .rail-account { display: flex; }
+  .user-menu {
+    top: auto; right: var(--space-2); left: auto;
+    bottom: calc(var(--safe-bottom) + var(--touch-target-min) + var(--space-4));
+  }
 
   /* 导航栏转底部栏：DOM 在内容之前，用 order 压到末行；不再是侧栏形态 */
   .shell-body { flex-direction: column; }

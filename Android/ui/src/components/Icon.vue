@@ -219,6 +219,7 @@ const ICONS: Record<StrokeIconName, string[]> = {
   ],
   plus: ['M12 5v14', 'M5 12h14'],
   minus: ['M5 12h14'],
+  more: ['M5 12h.01', 'M12 12h.01', 'M19 12h.01'],
   check: ['M20 6 9 17l-5-5'],
   close: ['M18 6 6 18', 'M6 6l12 12'],
   refresh: [

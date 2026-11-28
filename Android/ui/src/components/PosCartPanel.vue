@@ -60,6 +60,8 @@ const iconSize = ctxIconSize ?? ICON_SIZE
 </script>
 
 <template>
+  <!-- 手机档抽屉遮罩：点空白处收起，避免全高抽屉挡住商品区后无路可退 -->
+  <div v-if="cartOpen" class="cart-scrim" @click="cartOpen = false"></div>
   <section class="panel cart-panel" :class="{ 'cart-open': cartOpen }">
     <h3>
       购物车 <span class="badge">{{ cart.length }}</span>
@@ -261,14 +263,16 @@ const iconSize = ctxIconSize ?? ICON_SIZE
     </div>
   </section>
 
-  <!-- 手机版浮动购物车按钮：商品区全宽时由此开合右侧覆盖层；平板双栏常驻隐藏 -->
+  <!-- 手机版浮动购物车按钮：药丸内直接显示应收金额，收起时也能一眼看到；平板双栏常驻隐藏 -->
   <button
+    v-show="!cartOpen"
     type="button"
     class="cart-fab"
-    :aria-label="cartOpen ? '收起购物车' : `打开购物车，共 ${cart.length} 件商品`"
+    :aria-label="`打开购物车，共 ${cart.length} 件商品，应收 ${formatMoney(payableAmount)} 元`"
     @click="cartOpen = !cartOpen"
   >
     <Icon name="cart" :size="iconSize.md" />
+    <span v-if="cart.length" class="cart-fab-total">¥{{ formatMoney(payableAmount) }}</span>
     <span class="cart-fab-badge">{{ cart.length }}</span>
   </button>
 </template>

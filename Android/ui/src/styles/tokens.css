@@ -381,6 +381,9 @@
   --touch-target-min: 48px;
   --layout-topbar-height-compact: 48px;
   --layout-cart-width-compact: 320px;
+  /* 手机横屏专属骨架：左侧竖排图标栏（不占竖向高度）与全高购物车抽屉 */
+  --layout-nav-rail-phone: 56px;
+  --layout-cart-sheet-phone: 360px;
   --layout-side-nav-width-compact: 132px;
   /* 导航栏（Android 独立形态）：手机横屏与竖屏都是底部栏（横滑），平板/大屏为左侧图标导航 */
   --nav-rail-width: 72px;

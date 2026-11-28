@@ -54,6 +54,7 @@ watch(cart, () => pos.scheduleTableSave(), { deep: true })
 watch(industry, () => pos.onIndustryChange())
 watch(keyword, (val) => pos.onKeywordChange(val))
 watch(view, (v) => {
+  navMoreOpen.value = false
   if (v === 'pos') {
     void pos.loadPosCatalog()
     void pos.loadTechnicians()
@@ -111,6 +112,7 @@ function handlePosShortcut(e: KeyboardEvent): boolean {
 function onGlobalKeydown(e: KeyboardEvent) {
   if (handlePosShortcut(e)) return
   if (e.key !== 'Escape') return
+  if (navMoreOpen.value) { navMoreOpen.value = false; return }
   if (userMenuOpen.value) { userMenuOpen.value = false; return }
   if (lockSetupOpen.value) { cancelLockSetup(); return }
   if (pwdDialogOpen.value) { closePwdDialog(); return }
@@ -123,15 +125,59 @@ function onGlobalKeydown(e: KeyboardEvent) {
   if (nativeDialog.value) { cancelNative(); return }
 }
 
-// 用户下拉菜单：交班/锁机/修改密码/退出统一收进账户菜单，顶部导航只留业务视图
+// ===== 手机端骨架导航 =====
+// 横屏手机（短边 ≤620px）竖向空间最稀缺：导航改左侧图标栏，不占高度；
+// 放不下的次级入口收进「更多」底部面板。竖屏备用档仍是底部横滑栏，次级入口直接铺开。
+type NavEntry = {
+  key: string
+  label: string
+  icon: 'package' | 'clipboard' | 'truck' | 'heart' | 'undo' | 'receipt' | 'report' | 'settings'
+  primary: boolean
+  active: boolean
+  run: () => void
+}
+const navEntries = computed<NavEntry[]>(() => {
+  if (!atLeast('MANAGER')) return []
+  const items: NavEntry[] = [
+    { key: 'products', label: '商品', icon: 'package', primary: true, active: view.value === 'products' || view.value === 'categories', run: goProducts },
+  ]
+  // 桌台/包间管理：台位的批量创建与删除集中在此，收银看板保持纯净
+  if (industryUi.value.navTables) {
+    items.push({ key: 'tables', label: industryUi.value.navTables, icon: 'clipboard', primary: false, active: view.value === 'tables', run: () => { view.value = 'tables' } })
+  }
+  items.push(
+    { key: 'order', label: '订单', icon: 'receipt', primary: true, active: view.value === 'order', run: () => gotoOrderList() },
+    { key: 'report', label: '报表', icon: 'report', primary: true, active: view.value === 'report' || view.value === 'shift', run: goReport },
+    { key: 'supply', label: '采购', icon: 'truck', primary: false, active: view.value === 'supply', run: () => { view.value = 'supply' } },
+    { key: 'member', label: '会员', icon: 'heart', primary: false, active: view.value === 'member', run: () => { view.value = 'member' } },
+    { key: 'refund', label: '退款', icon: 'undo', primary: false, active: view.value === 'refund', run: () => gotoRefund() },
+    { key: 'settings', label: '设置', icon: 'settings', primary: false, active: view.value === 'settings', run: goSettings }
+  )
+  return items
+})
+const primaryNav = computed(() => navEntries.value.filter((n) => n.primary))
+const secondaryNav = computed(() => navEntries.value.filter((n) => !n.primary))
+const navMoreOpen = ref(false)
+const roleLabel = computed(() => currentRole.value === 'ADMIN' ? '管理员' : currentRole.value === 'MANAGER' ? '店长' : '店员')
+function pickNav(entry: NavEntry) {
+  navMoreOpen.value = false
+  userMenuOpen.value = false
+  entry.run()
+}
+function toggleUserMenu() {
+  navMoreOpen.value = false
+  userMenuOpen.value = !userMenuOpen.value
+}
+// 账户菜单：交班/锁机/修改密码/退出统一收进账户菜单，顶部导航只留业务视图
 const userMenuOpen = ref(false)
 function pickMenu(fn: () => void) {
   userMenuOpen.value = false
   fn()
 }
 function onDocClick(e: MouseEvent) {
-  if (!userMenuOpen.value) return
-  if (!(e.target as HTMLElement | null)?.closest('.user')) userMenuOpen.value = false
+  const target = e.target as HTMLElement | null
+  if (userMenuOpen.value && !target?.closest('.user-chip, .rail-account, .user-menu')) userMenuOpen.value = false
+  if (navMoreOpen.value && !target?.closest('.nav-more-trigger, .nav-more')) navMoreOpen.value = false
 }
 
 onMounted(async () => {
@@ -158,71 +204,79 @@ onUnmounted(() => {
     <!-- 认证流程：启动中 / 行业选择 / 在线激活 / 登录 -->
     <AuthView v-else-if="isAuthStage" />
 
-    <!-- 主界面：移动端骨架——手机横/竖屏为底部导航栏（Square 式），平板/大屏为左侧图标导航 + 顶栏（店名/账户） -->
+    <!-- 主界面：手机横屏为左侧图标栏（不占竖向高度）+ 无顶栏；竖屏/平板/大屏沿用顶栏与图标导航 -->
     <div v-else class="shell">
       <header class="topbar">
         <div class="logo">
           <span>{{ storeProfile?.store_name || '贝来' }}</span>
         </div>
-        <div class="user">
-          <button
-            class="user-chip"
-            :aria-expanded="userMenuOpen"
-            aria-haspopup="menu"
-            @click.stop="userMenuOpen = !userMenuOpen"
-          >
-            <span class="user-name">{{ currentUser }}</span>
-            <span class="role-tag">{{ currentRole === 'ADMIN' ? '管理员' : currentRole === 'MANAGER' ? '店长' : '店员' }}</span>
-            <Icon name="chevron-down" :size="ICON_SIZE.sm" class="user-caret" :class="{ open: userMenuOpen }" />
-          </button>
-          <!-- 账户菜单：交班为收银员日常动作（接班收银员或店长二次授权），锁机/改密/退出为个人操作 -->
-          <div v-if="userMenuOpen" class="user-menu" role="menu">
-            <button class="user-menu-item" role="menuitem" @click="pickMenu(goShift)"><Icon name="refresh" :size="ICON_SIZE.sm" />交班</button>
-            <button class="user-menu-item" role="menuitem" @click="pickMenu(lockScreen)"><Icon name="lock" :size="ICON_SIZE.sm" />锁机</button>
-            <button class="user-menu-item" role="menuitem" @click="pickMenu(openPwdDialog)"><Icon name="key" :size="ICON_SIZE.sm" />修改密码</button>
-            <div class="user-menu-sep" role="separator"></div>
-            <button class="user-menu-item danger" role="menuitem" @click="pickMenu(doLogout)"><Icon name="logout" :size="ICON_SIZE.sm" />退出登录</button>
-          </div>
-        </div>
+        <button
+          class="user-chip"
+          :aria-expanded="userMenuOpen"
+          aria-haspopup="menu"
+          @click.stop="toggleUserMenu"
+        >
+          <span class="user-name">{{ currentUser }}</span>
+          <span class="role-tag">{{ roleLabel }}</span>
+          <Icon name="chevron-down" :size="ICON_SIZE.sm" class="user-caret" :class="{ open: userMenuOpen }" />
+        </button>
       </header>
 
+      <!-- 账户菜单：交班为收银员日常动作（接班收银员或店长二次授权），锁机/改密/退出为个人操作。
+           手机档顶栏退场，菜单从导航栏「我的」触发，以贴边浮层呈现。 -->
+      <div v-if="userMenuOpen" class="user-menu" role="menu">
+        <div class="user-menu-head">
+          <strong>{{ storeProfile?.store_name || '贝来' }}</strong>
+          <span class="small muted">{{ currentUser }} · {{ roleLabel }}</span>
+        </div>
+        <button class="user-menu-item" role="menuitem" @click="pickMenu(goShift)"><Icon name="refresh" :size="ICON_SIZE.sm" />交班</button>
+        <button class="user-menu-item" role="menuitem" @click="pickMenu(lockScreen)"><Icon name="lock" :size="ICON_SIZE.sm" />锁机</button>
+        <button class="user-menu-item" role="menuitem" @click="pickMenu(openPwdDialog)"><Icon name="key" :size="ICON_SIZE.sm" />修改密码</button>
+        <div class="user-menu-sep" role="separator"></div>
+        <button class="user-menu-item danger" role="menuitem" @click="pickMenu(doLogout)"><Icon name="logout" :size="ICON_SIZE.sm" />退出登录</button>
+      </div>
+
       <div class="shell-body">
-        <!-- 图标导航栏：触屏拇指级热区，入口「图标 + 小字」，桌面式顶部文字导航不适用于触屏 -->
+        <!-- 图标导航栏：触屏拇指级热区，入口「图标 + 小字」，桌面式顶部文字导航不适用于触屏。
+             横屏手机栏内只放 4 个主入口，其余收进「更多」；竖屏/平板全部铺开。 -->
         <nav class="nav-rail" aria-label="主导航">
           <button :class="['nav-rail-item', { active: view === 'pos' }]" @click="goPOS">
             <Icon name="wallet" :size="ICON_SIZE.md" /><span class="rail-label">收银</span>
           </button>
-          <template v-if="atLeast('MANAGER')">
-            <button :class="['nav-rail-item', { active: view === 'products' || view === 'categories' }]" @click="goProducts">
-              <Icon name="package" :size="ICON_SIZE.md" /><span class="rail-label">商品</span>
-            </button>
-            <!-- 桌台/包间管理：台位的批量创建与删除集中在此，收银看板保持纯净 -->
-            <button
-              v-if="industryUi.navTables"
-              :class="['nav-rail-item', { active: view === 'tables' }]"
-              @click="view = 'tables'"
-            >
-              <Icon name="clipboard" :size="ICON_SIZE.md" /><span class="rail-label">{{ industryUi.navTables }}</span>
-            </button>
-            <button :class="['nav-rail-item', { active: view === 'supply' }]" @click="view = 'supply'">
-              <Icon name="truck" :size="ICON_SIZE.md" /><span class="rail-label">采购</span>
-            </button>
-            <button :class="['nav-rail-item', { active: view === 'member' }]" @click="view = 'member'">
-              <Icon name="heart" :size="ICON_SIZE.md" /><span class="rail-label">会员</span>
-            </button>
-            <button :class="['nav-rail-item', { active: view === 'refund' }]" @click="gotoRefund()">
-              <Icon name="undo" :size="ICON_SIZE.md" /><span class="rail-label">退款</span>
-            </button>
-            <button :class="['nav-rail-item', { active: view === 'order' }]" @click="gotoOrderList()">
-              <Icon name="receipt" :size="ICON_SIZE.md" /><span class="rail-label">订单</span>
-            </button>
-            <button :class="['nav-rail-item', { active: view === 'report' }]" @click="goReport">
-              <Icon name="report" :size="ICON_SIZE.md" /><span class="rail-label">报表</span>
-            </button>
-            <button :class="['nav-rail-item', { active: view === 'settings' }]" @click="goSettings">
-              <Icon name="settings" :size="ICON_SIZE.md" /><span class="rail-label">设置</span>
-            </button>
-          </template>
+          <button
+            v-for="n in primaryNav"
+            :key="n.key"
+            :class="['nav-rail-item', { active: n.active }]"
+            @click="pickNav(n)"
+          >
+            <Icon :name="n.icon" :size="ICON_SIZE.md" /><span class="rail-label">{{ n.label }}</span>
+          </button>
+          <button
+            v-if="secondaryNav.length"
+            :class="['nav-rail-item', 'nav-more-trigger', { active: navMoreOpen }]"
+            aria-haspopup="menu"
+            :aria-expanded="navMoreOpen"
+            @click.stop="navMoreOpen = !navMoreOpen"
+          >
+            <Icon name="more" :size="ICON_SIZE.md" /><span class="rail-label">更多</span>
+          </button>
+          <button
+            v-for="n in secondaryNav"
+            :key="n.key"
+            :class="['nav-rail-item', 'nav-secondary', { active: n.active }]"
+            @click="pickNav(n)"
+          >
+            <Icon :name="n.icon" :size="ICON_SIZE.md" /><span class="rail-label">{{ n.label }}</span>
+          </button>
+          <!-- 手机档：顶栏退场，账户入口固定在导航末端 -->
+          <button
+            :class="['nav-rail-item', 'rail-account', { active: userMenuOpen }]"
+            aria-haspopup="menu"
+            :aria-expanded="userMenuOpen"
+            @click.stop="toggleUserMenu"
+          >
+            <Icon name="user" :size="ICON_SIZE.md" /><span class="rail-label">我的</span>
+          </button>
         </nav>
 
         <div class="shell-main">
@@ -282,6 +336,24 @@ onUnmounted(() => {
 
           <!-- 设置中心：后台管理式布局，左栏贴左全高，右侧内容独立滚动 -->
           <SettingsView v-else />
+        </div>
+      </div>
+
+      <!-- 「更多」面板：手机横屏图标栏放不下的次级入口，底部浮层铺开，不挤压导航高度 -->
+      <div v-if="navMoreOpen" class="nav-more-mask" @click.self="navMoreOpen = false">
+        <div class="nav-more" role="menu" aria-label="更多功能">
+          <div class="nav-more-head">更多功能</div>
+          <div class="nav-more-grid">
+            <button
+              v-for="n in secondaryNav"
+              :key="n.key"
+              :class="['nav-more-item', { active: n.active }]"
+              role="menuitem"
+              @click="pickNav(n)"
+            >
+              <Icon :name="n.icon" :size="ICON_SIZE.lg" /><span>{{ n.label }}</span>
+            </button>
+          </div>
         </div>
       </div>
 
