@@ -374,7 +374,7 @@ onMounted(reload)
           </select>
         </label>
         <label>单位<input v-model="form.unit" class="input" /></label>
-        <label>售价（元）<input v-model="form.salePrice" class="input" placeholder="如 3.50" /></label>
+        <label>售价（{{ form.isWeighed ? '元/千克' : '元' }}）<input v-model="form.salePrice" class="input" placeholder="如 3.50" /></label>
         <label>会员价（元）<input v-model="form.memberPrice" class="input" placeholder="可选" /></label>
         <label>成本（元）<input v-model="form.costPrice" class="input" placeholder="如 2.10" /></label>
         <label>期初库存<input v-model.number="form.initialQty" class="input" type="number" min="0" :disabled="form.isService || editSku != null" /></label>
@@ -385,7 +385,7 @@ onMounted(reload)
           label="服务项目（不计库存）"
           @change="onServiceToggle"
         />
-        <Checkbox v-model="form.isWeighed" :disabled="form.isService" label="称重商品（按克计价）" />
+        <Checkbox v-model="form.isWeighed" :disabled="form.isService" label="称重商品（按千克计价）" />
       </div>
       <div class="form-grid">
         <label>商品图片（本地文件）

@@ -5,6 +5,7 @@ import TechnicianPanel from '../components/TechnicianPanel.vue'
 import ReceiptPreview from '../components/ReceiptPreview.vue'
 import Switch from '../components/Switch.vue'
 import { useAppContext } from '../composables/useAppContext'
+import { formatLocalDate } from '../constants'
 
 const ctx = useAppContext()
 const {
@@ -90,11 +91,11 @@ watch(configGroupTabs, (tabs) => {
                   </div>
                   <div class="license-fact">
                     <dt>有效期</dt>
-                    <dd>{{ license?.valid_until || '买断许可' }}</dd>
+                    <dd>{{ formatLocalDate(license?.valid_until) || '买断许可' }}</dd>
                   </div>
                   <div v-if="license?.trial_ends_at" class="license-fact">
                     <dt>试用期至</dt>
-                    <dd>{{ license.trial_ends_at }}</dd>
+                    <dd>{{ formatLocalDate(license.trial_ends_at) }}</dd>
                   </div>
                 </dl>
                 <div class="license-actions">
@@ -173,8 +174,7 @@ watch(configGroupTabs, (tabs) => {
               <div v-for="c in g.items" :key="c.config_key" class="config-row config-row-stacked">
                 <div class="config-label">
                   <strong>{{ c.label }}</strong>
-                  <!-- 激活服务地址只保留输入框，不再用副标题解释 -->
-                  <span v-if="c.config_key !== 'activation_endpoint'" class="muted small">{{ c.description }}</span>
+                  <span class="muted small">{{ c.description }}</span>
                 </div>
                 <div class="config-control">
                   <Switch
@@ -198,7 +198,6 @@ watch(configGroupTabs, (tabs) => {
                     class="input"
                     :type="c.kind === 'text' ? 'text' : 'number'"
                     :step="c.kind === 'decimal' ? '0.01' : '1'"
-                    :placeholder="c.config_key === 'activation_endpoint' ? '留空使用内置服务' : undefined"
                   />
                 </div>
               </div>

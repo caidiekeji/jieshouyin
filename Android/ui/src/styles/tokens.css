@@ -231,8 +231,8 @@
   --brand-hover: var(--p-brand-500);
   --brand-subtle: var(--p-brand-50);
   --brand-border: var(--p-brand-300);
-  /* 品牌场合文字：朱红 #ED3B2F 上白字 ≈3.99:1 仅达大字 3:1，深墨字 ≈4.7:1 ✓（dark 400 朱红上黑字 ≈7.0:1） */
-  --brand-contrast: var(--p-neutral-900);
+  /* 品牌场合文字：用户裁决品牌底内文字统一白色（#ED3B2F 上白字 ≈3.99:1，达大字 3:1 档） */
+  --brand-contrast: var(--p-ink-0);
   /* 品牌场合小字文字：brand-600 白底仅 ≈3.99:1 不达 4.5，小号文字（链接/价格/选中态）统一用 700 #b52920 ≈6.36:1；
      大号金额数字（≥20px 加粗）仍用 --brand 走大字 3:1 档 */
   --text-brand: var(--p-brand-700);
@@ -299,7 +299,7 @@
   --brand-hover: var(--p-brand-300);
   --brand-subtle: var(--p-brand-900);
   --brand-border: var(--p-brand-700);
-  --brand-contrast: var(--p-neutral-900);
+  --brand-contrast: var(--p-ink-0);
   /* 暗底小字：brand-300 #ff9589 对深底 ≈8.9:1 ✓ */
   --text-brand: var(--p-brand-300);
 

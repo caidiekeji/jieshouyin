@@ -163,7 +163,7 @@ h2 { font-size: var(--font-lg); }
 .btn.primary:hover { background: var(--brand-hover); }
 .btn.ghost { background: transparent; border-color: transparent; color: var(--text-brand); }
 .btn.full { width: 100%; }
-.link { background: none; border: none; color: var(--text-brand); cursor: pointer; }
+.link { background: none; border: none; color: var(--text); cursor: pointer; }
 .link:hover { text-decoration: underline; }
 /* 交互控件统一键盘焦点反馈；已有独立 focus-visible 规则的组件不在此列 */
 .btn:focus-visible, .nav-btn:focus-visible, .user-chip:focus-visible, .user-menu-item:focus-visible,
@@ -193,7 +193,6 @@ h2 { font-size: var(--font-lg); }
   padding: var(--space-0) var(--space-4); gap: var(--space-6);
 }
 .logo { display: flex; align-items: center; gap: var(--space-2); font-weight: 600; color: var(--text); flex-shrink: 0; }
-.logo-img { width: var(--space-6); height: var(--space-6); border-radius: var(--radius-md); flex-shrink: 0; }
 /* 导航项多且不可折行：窄屏由导航自身横向滚动，不挤压两侧品牌与账户区 */
 .nav { display: flex; gap: var(--space-1); flex: 1; min-width: 0; overflow-x: auto; }
 .nav-btn {
@@ -203,7 +202,9 @@ h2 { font-size: var(--font-lg); }
   background: transparent; color: var(--text-muted); cursor: pointer;
 }
 .nav-btn:hover { background: var(--surface-subtle); color: var(--text); }
-.nav-btn.active { background: var(--brand-subtle); color: var(--text-brand); font-weight: 600; }
+.nav-btn.active { background: var(--chrome); color: var(--on-chrome); font-weight: 600; }
+/* 选中态悬停：石墨提亮一档，保持撞色组合不退回品牌红 */
+.nav-btn.active:hover { background: var(--chrome-hover); color: var(--on-chrome); }
 /* 用户区：账户下拉菜单容器，定位锚点 */
 .user { position: relative; display: flex; align-items: center; color: var(--text); flex-shrink: 0; }
 .user-chip {
@@ -626,7 +627,7 @@ h2 { font-size: var(--font-lg); }
   padding: var(--space-3);
   display: flex; flex-direction: column; gap: var(--space-2);
 }
-.stat strong { color: var(--brand); font-size: var(--font-xl); }
+.stat strong { color: var(--text); font-size: var(--font-xl); }
 /* 分段控件：互斥二选一（主题），比散落按钮更清楚地表达「同一个维度的选择」 */
 .theme-row {
   display: inline-flex; gap: var(--space-0); margin: var(--space-3) var(--space-0);
@@ -811,15 +812,14 @@ h2 { font-size: var(--font-lg); }
 /* 表格操作列：td 保持 table-cell 维持对齐，按钮组在内层折行（各管理页共用） */
 .row-actions-cell { white-space: nowrap; }
 .row-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
-/* 报表单元格内可跳转的订单号：虚线下划线提示可点击，键盘可达 */
 /* 表格行悬停反馈：可点行/普通行统一淡底（skill：交互反馈可见） */
 .tbl tbody tr:hover { background: var(--surface-subtle); }
+/* 报表单元格内可跳转的订单号：正文黑字、无虚线下划线，悬停用实线下划线提示可点击 */
 .tbl .cell-link {
-  color: var(--text-brand); cursor: pointer;
-  text-decoration: underline; text-decoration-style: dashed;
-  text-underline-offset: 3px;
+  color: var(--text); cursor: pointer;
+  text-decoration: none;
 }
-.tbl .cell-link:hover { color: var(--brand-hover); }
+.tbl .cell-link:hover { color: var(--text); text-decoration: underline; text-decoration-style: solid; }
 .tbl .cell-link:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
 /* 订单列表整行可点进详情：hover 淡底 + pointer；操作列按钮 click.stop 不冒泡 */
 .tbl .order-row { cursor: pointer; }

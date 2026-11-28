@@ -23,8 +23,9 @@ const SYSTEM_CONFIG_GROUPS: Array<{ title: string; keys: string[] }> = [
   { title: '收银设备', keys: ['scan_gap_ms'] },
   { title: '经营费用', keys: ['expense_rent_yuan', 'expense_utility_yuan', 'expense_labor_yuan'] },
   { title: '行业规则', keys: ['chess_fee_unit', 'chess_min_minutes', 'chess_round_minutes', 'table_member_bind', 'table_allow_member_rebind'] },
-  { title: '激活服务', keys: ['activation_endpoint'] },
 ]
+/** 不进系统配置页的键：积分配置/支付渠道各有独立页，激活服务在「门店概览」授权卡内 */
+const HIDDEN_CONFIG_KEYS = [...POINTS_CONFIG_KEYS, ...PAY_CHANNEL_CONFIG_KEYS, 'activation_endpoint']
 
 type ReportTool = 'dashboard' | 'shift' | 'orderOp'
 
@@ -245,7 +246,7 @@ export const useOpsStore = defineStore('ops', {
       const assigned = SYSTEM_CONFIG_GROUPS.flatMap((g) => g.keys)
       const orphans = state.configs.filter(
         (c) => c.editable && !assigned.includes(c.config_key) &&
-          !POINTS_CONFIG_KEYS.includes(c.config_key) && !PAY_CHANNEL_CONFIG_KEYS.includes(c.config_key)
+          !HIDDEN_CONFIG_KEYS.includes(c.config_key)
       )
       if (orphans.length) grouped.push({ title: '其他', items: orphans })
       return grouped

@@ -18,6 +18,15 @@ export const DATE_PART_DIGITS = 2
 /** 一天的毫秒数：试用期剩余天数由 RFC3339 时间差换算 */
 export const MS_PER_DAY = 86_400_000
 
+/** RFC3339 时间转本地日期（YYYY-MM-DD）：授权到期只展示日期，按用户时区换算 */
+export function formatLocalDate(iso: string | null | undefined): string {
+  if (!iso) return ''
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return iso
+  const pad = (n: number) => String(n).padStart(DATE_PART_DIGITS, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+
 /** 成功提示停留 4 秒：一句短提示的阅读时间，再长会挡住操作 */
 export const TOAST_DURATION_MS = 4_000
 

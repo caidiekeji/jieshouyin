@@ -336,7 +336,7 @@ pub fn list_products(
          JOIN spu p ON p.spu_id = s.spu_id
          LEFT JOIN category c ON c.category_id = p.category_id
          LEFT JOIN inv_stock i ON i.sku_id = s.sku_id AND i.warehouse_type='STORE'
-         WHERE (?1 = '' OR s.barcode LIKE ?2 OR p.spu_name LIKE ?2)
+         WHERE (?1 = '' OR s.barcode LIKE ?2 OR s.instore_code LIKE ?2 OR p.spu_name LIKE ?2)
            AND (?4 <> 0 OR p.status = 1)
          ORDER BY p.spu_id DESC LIMIT ?3",
     )?;

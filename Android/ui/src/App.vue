@@ -162,7 +162,6 @@ onUnmounted(() => {
     <div v-else class="shell">
       <header class="topbar">
         <div class="logo">
-          <img src="/logo.png" class="logo-img" alt="logo" />
           <span>{{ storeProfile?.store_name || '贝来' }}</span>
         </div>
         <div class="user">
