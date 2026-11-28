@@ -430,7 +430,7 @@ export const usePosStore = defineStore('pos', {
       this.showToast(`已识别${PAY_CHANNEL_LABEL[channel] ?? channel}付款码，正在收款`)
       await this.submitCheckout()
     },
-    pushWeighToCart(hit: { sku_id: number; product_name: string; qty: number; unit_price_cents: number; line_total_cents: number; weighed: boolean }) {
+    pushWeighToCart(hit: { sku_id: number; product_name: string; qty: number; unit_price_cents: number; line_total_cents: number; weighed: boolean; image_path: string | null; image_url: string | null }) {
       this.cart.push({
         sku_id: hit.sku_id,
         qty: hit.qty,
@@ -439,6 +439,9 @@ export const usePosStore = defineStore('pos', {
         weighed: hit.weighed,
         weighed_grams: hit.weighed ? hit.qty : undefined,
         weighed_amount_cents: hit.weighed ? undefined : hit.line_total_cents,
+        // 称重商品同样带图，购物车行与普通商品保持同一展示口径
+        image_path: hit.image_path,
+        image_url: hit.image_url,
       })
       this.showToast(`已加入称重商品：${hit.product_name}`)
     },

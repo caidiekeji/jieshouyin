@@ -426,6 +426,9 @@ export interface WeighHit {
   mode: string
   /** 22 前缀（按克）为 true：qty 是克重、单价是每千克；24 前缀为 false：qty 固定 1、单价即贴标金额 */
   weighed: boolean
+  /** 商品图片：与商品卡同一口径（本地绝对路径或在线地址），称重行也要展示缩略图 */
+  image_path: string | null
+  image_url: string | null
 }
 
 export interface ChannelTotal { channel: string; amount_cents: number; count: number }

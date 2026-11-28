@@ -4303,6 +4303,9 @@ pub struct WeighHit {
     /// 22 前缀（按克）为 true：qty 是克重、unit_price_cents 是每千克单价；
     /// 24 前缀（按金额）为 false：qty 固定 1、unit_price_cents 即贴标金额。
     pub weighed: bool,
+    /// 商品图片：与商品卡同一口径（本地绝对路径或在线地址），称重行也要展示缩略图。
+    pub image_path: Option<String>,
+    pub image_url: Option<String>,
 }
 
 /// 称重店内码识别：解析 EAN-13 → 匹配 sku.instore_code → 计算行数量/金额。
@@ -4310,16 +4313,26 @@ pub struct WeighHit {
 pub fn lookup_weigh(code: String, state: State<'_, AppState>) -> Result<WeighHit> {
     let wc = checkout_core::scanner::parse_weighed_code(&code)
         .ok_or_else(|| CoreError::Validation("称重码非法（校验位或前缀错误）".into()))?;
+    // 本地图库内可能存文件名，统一解析为绝对路径供前端 convertFileSrc 展示（同 query_products）
+    let img_dir = state.data_dir.join("images");
     let conn = state
         .conn
         .lock()
         .map_err(|e| CoreError::Other(e.to_string()))?;
-    let (sku_id, name, price): (i64, String, i64) = conn.query_row(
-        "SELECT s.sku_id, p.spu_name, s.sale_price_cents
+    let (sku_id, name, price, image_path, image_url) = conn.query_row(
+        "SELECT s.sku_id, p.spu_name, s.sale_price_cents, s.image_path, s.image_url
          FROM sku s JOIN spu p ON p.spu_id=s.spu_id
          WHERE s.instore_code=?1 AND p.status=1",
         [&wc.instore_code],
-        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        |r| {
+            Ok((
+                r.get::<_, i64>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, i64>(2)?,
+                r.get::<_, Option<String>>(3)?,
+                r.get::<_, Option<String>>(4)?,
+            ))
+        },
     )?;
     let (qty, total) = checkout_core::scanner::weighed_line_total(price, &wc)
         .ok_or_else(|| CoreError::Validation("称重数值非法".into()))?;
@@ -4334,6 +4347,8 @@ pub fn lookup_weigh(code: String, state: State<'_, AppState>) -> Result<WeighHit
         line_total_cents: total,
         mode,
         weighed,
+        image_path: image_path.map(|f| img_dir.join(f).to_string_lossy().to_string()),
+        image_url,
     })
 }
 
