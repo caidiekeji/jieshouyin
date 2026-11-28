@@ -54,6 +54,7 @@ function asHit(
     spu_id: 0,
     spu_name: name,
     barcode: '',
+    instore_code: '',
     spec_text: kind,
     price_cents: price,
     member_price_cents: null,

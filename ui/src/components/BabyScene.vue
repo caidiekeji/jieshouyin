@@ -28,6 +28,7 @@ function toHit(p: AgeProduct): ProductHit {
     spu_id: 0,
     spu_name: p.name,
     barcode: '',
+    instore_code: '',
     spec_text: `${range}${expiry}`.trim(),
     price_cents: p.price_cents,
     member_price_cents: p.member_price_cents,

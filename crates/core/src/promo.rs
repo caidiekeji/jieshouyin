@@ -54,8 +54,7 @@ impl CartLine {
             return Err(CoreError::Validation("称重数量或单价非法".into()));
         }
         let total = (unit_price_cents_per_kg as i128 * grams as i128 + 999) / 1000;
-        let line_total =
-            i64::try_from(total).map_err(|_| CoreError::Money("行金额溢出".into()))?;
+        let line_total = i64::try_from(total).map_err(|_| CoreError::Money("行金额溢出".into()))?;
         Ok(Self {
             sku_id,
             qty: grams,
@@ -76,7 +75,11 @@ impl CartLine {
 
     /// 参与「件数」门槛的数量：称重行的 qty 是克重，按 1 件计。
     pub fn promo_qty(&self) -> i64 {
-        if self.weighed { 1 } else { self.qty }
+        if self.weighed {
+            1
+        } else {
+            self.qty
+        }
     }
 }
 
@@ -174,7 +177,9 @@ pub fn calc_promotions(
                             let raw = (mp as i128 * line.qty as i128 + 999) / 1000;
                             i64::try_from(raw).unwrap_or(i64::MAX)
                         };
-                        (line.line_total_cents - member_total).max(0).min(line.line_total_cents)
+                        (line.line_total_cents - member_total)
+                            .max(0)
+                            .min(line.line_total_cents)
                     } else {
                         ((line.unit_price_cents - mp) * line.qty).min(line.line_total_cents)
                     };
