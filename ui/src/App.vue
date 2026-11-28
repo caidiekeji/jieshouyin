@@ -164,7 +164,6 @@ onUnmounted(() => {
         <div class="logo">
           <img src="/logo.png" class="logo-img" alt="logo" />
           <span>{{ storeProfile?.store_name || '贝来' }}</span>
-          <span v-if="storeProfile?.industry_name" class="badge">{{ storeProfile.industry_name }}</span>
         </div>
         <nav class="nav">
           <button :class="['nav-btn', { active: view === 'pos' }]" @click="goPOS"><Icon name="wallet" :size="ICON_SIZE.sm" />收银</button>

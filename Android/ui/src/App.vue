@@ -164,7 +164,6 @@ onUnmounted(() => {
         <div class="logo">
           <img src="/logo.png" class="logo-img" alt="logo" />
           <span>{{ storeProfile?.store_name || '贝来' }}</span>
-          <span v-if="storeProfile?.industry_name" class="badge">{{ storeProfile.industry_name }}</span>
         </div>
         <div class="user">
           <button
