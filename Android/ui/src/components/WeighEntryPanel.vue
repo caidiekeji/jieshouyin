@@ -1,22 +1,24 @@
 <script setup lang="ts">
 /**
- * 手工称重入车：无秤门店输入「5 位店内码 + 重量（千克）」。
- * 输满店内码即自动带出称重商品与千克单价，避免「码对了却不知道有没有这件商品」；
- * 内部把千克换算成克写进 EAN-13 称重码，走 lookup_weigh 统一计价。
+ * 手工称重（无秤门店）：与分类同一行的「手工称重」按钮，点开弹窗输入 5 位店内码，
+ * 自动带出称重商品与千克单价；录入重量后可打印价签码（22 前缀 EAN-13）或直接加入购物车。
  */
 import { computed, ref, watch } from 'vue'
 import { api, formatMoney } from '../api'
 import type { ProductHit } from '../api'
 import { useAppContext } from '../composables/useAppContext'
+import UiButton from './UiButton.vue'
+import UiModal from './UiModal.vue'
 
 const { pushWeighToCart, showToast } = useAppContext()
 
+const open = ref(false)
 const instoreCode = ref('')
 const weightKg = ref('')
 const product = ref<ProductHit | null>(null)
 const lookupBusy = ref(false)
 const busy = ref(false)
-const open = ref(false)
+const printedCode = ref('')
 let lookupTimer: ReturnType<typeof setTimeout> | null = null
 
 /** 与后端 ean13_check_digit 同算法：右起偶位 ×3、奇位 ×1 */
@@ -44,6 +46,7 @@ const previewCents = computed(() =>
 // 输满 5 位店内码自动检索：只有称重商品可用，普通条码商品走扫码区
 watch(instoreCode, (raw) => {
   product.value = null
+  printedCode.value = ''
   if (lookupTimer) { clearTimeout(lookupTimer); lookupTimer = null }
   const code = raw.trim()
   if (!/^\d{5}$/.test(code)) { lookupBusy.value = false; return }
@@ -61,6 +64,11 @@ watch(instoreCode, (raw) => {
   }, 180)
 })
 
+// 重量变动后旧价签码失效，避免继续展示上一次打印结果
+watch(weightKg, () => {
+  printedCode.value = ''
+})
+
 /** 返回 13 位称重码；不满足时返回可直接提示的错误文案 */
 function buildCode(): string | null {
   const code = instoreCode.value.trim()
@@ -71,7 +79,19 @@ function buildCode(): string | null {
   return `${body}${checkDigit(body)}`
 }
 
-async function submit() {
+function reset() {
+  instoreCode.value = ''
+  weightKg.value = ''
+  product.value = null
+  printedCode.value = ''
+}
+
+function close() {
+  open.value = false
+  reset()
+}
+
+async function addToCart() {
   if (busy.value) return
   const code = buildCode()
   if (!code) return
@@ -83,12 +103,29 @@ async function submit() {
   try {
     const hit = await api.lookupWeigh(code)
     pushWeighToCart(hit)
-    instoreCode.value = ''
-    weightKg.value = ''
-    product.value = null
-    open.value = false
+    close()
   } catch (e) {
     showToast(`称重商品未找到：${String(e)}`, true)
+  } finally {
+    busy.value = false
+  }
+}
+
+/** 打印价签：后端按称重码重建称重码并发送打印机，返回实际打印的 13 位码 */
+async function printLabel() {
+  if (busy.value) return
+  const code = buildCode()
+  if (!code) return
+  if (!/^\d{13}$/.test(code)) {
+    showToast(code, true)
+    return
+  }
+  busy.value = true
+  try {
+    printedCode.value = await api.printWeighLabel(code)
+    showToast(`价签已打印：${printedCode.value}`)
+  } catch (e) {
+    showToast(`价签打印失败：${String(e)}`, true)
   } finally {
     busy.value = false
   }
@@ -96,22 +133,41 @@ async function submit() {
 </script>
 
 <template>
-  <div class="weigh-entry">
-    <button type="button" class="weigh-toggle" :aria-expanded="open" @click="open = !open">
-      手工称重
-    </button>
-    <div v-if="open" class="weigh-form">
-      <input v-model="instoreCode" class="input" inputmode="numeric" maxlength="5" placeholder="店内码 5 位" aria-label="称重商品店内码" />
-      <input v-model="weightKg" class="input" inputmode="decimal" maxlength="6" placeholder="重量（千克）" aria-label="称重重量（千克）" />
-      <!-- 码输满即回显商品与千克单价，重量随后给出预估金额，入车前就能核对价格 -->
-      <div v-if="product" class="weigh-preview">
+  <button type="button" class="pos-cat" @click="open = true">手工称重</button>
+  <UiModal :open="open" title="手工称重" size="sm" @close="close">
+    <div class="weigh-grid">
+      <label class="field-label">店内码（5 位）
+        <input v-model="instoreCode" class="input" inputmode="numeric" maxlength="5" placeholder="如 00123" aria-label="称重商品店内码" />
+      </label>
+      <label class="field-label">重量（千克）
+        <input v-model="weightKg" class="input" inputmode="decimal" maxlength="6" placeholder="如 0.500" aria-label="称重重量（千克）" />
+      </label>
+      <div v-if="product" class="weigh-info">
         <span class="weigh-name">{{ product.spu_name }}</span>
         <span>¥{{ formatMoney(product.price_cents) }}/千克</span>
         <span v-if="grams > 0">· {{ weightKg }} 千克 ≈ ¥{{ formatMoney(previewCents) }}</span>
       </div>
-      <span v-else-if="lookupBusy" class="weigh-preview muted">正在查找商品…</span>
-      <span v-else-if="instoreCode.trim().length === 5" class="weigh-preview error">该店内码不是称重商品</span>
-      <button class="btn primary" :disabled="busy || !product" @click="submit">{{ busy ? '计价中…' : '加入购物车' }}</button>
+      <div v-else-if="lookupBusy" class="weigh-info">正在查找商品…</div>
+      <div v-else-if="instoreCode.trim().length === 5" class="weigh-info error">该店内码不是称重商品</div>
+      <div v-else class="weigh-info">输入 5 位店内码后自动带出商品与单价</div>
+      <div v-if="printedCode" class="weigh-info">已打印价签码：<strong>{{ printedCode }}</strong></div>
     </div>
-  </div>
+    <template #actions>
+      <UiButton variant="ghost" @click="close">取消</UiButton>
+      <UiButton variant="ghost" :disabled="busy || !product" @click="printLabel">{{ busy ? '处理中…' : '打印价签' }}</UiButton>
+      <UiButton variant="primary" :disabled="busy || !product" @click="addToCart">加入购物车</UiButton>
+    </template>
+  </UiModal>
 </template>
+
+<style scoped>
+/* 手工称重弹窗：两列字段 + 整行商品回显；输入高度跟随通用按钮档位，触屏端自动抬到 48px */
+.weigh-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.weigh-grid .input { height: var(--btn-h-md); }
+.weigh-info {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2);
+  font-size: var(--font-sm); color: var(--text-muted);
+}
+.weigh-name { color: var(--text); font-weight: 600; }
+.weigh-info.error { color: var(--danger); }
+</style>

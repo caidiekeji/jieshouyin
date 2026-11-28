@@ -423,28 +423,7 @@ h2 { font-size: var(--font-lg); }
   background: var(--surface-subtle); color: var(--text); white-space: nowrap; cursor: pointer;
 }
 .pos-quick-chip:hover { border-color: var(--brand); background: var(--brand-subtle); }
-/* 手工称重：不占主网格，按需要展开 */
-.weigh-entry {
-  border: var(--border-width) solid var(--border); border-radius: var(--radius-sm);
-  margin-bottom: var(--space-2); flex: none;
-}
-.weigh-toggle {
-  width: 100%; min-height: var(--pos-touch-size);
-  display: flex; align-items: center; gap: var(--space-2);
-  padding: var(--space-1) var(--space-3);
-  border: 0; background: var(--surface-subtle); color: var(--text);
-  cursor: pointer; text-align: left;
-}
-.weigh-form { display: flex; gap: var(--space-2); padding: var(--space-2); flex-wrap: wrap; }
-.weigh-form .input { flex: 1; min-width: var(--control-search-min-width); }
-/* 自动检索回显：商品名 + 千克单价 + 预估金额，独占一行 */
-.weigh-preview {
-  flex: 1 0 100%;
-  display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2);
-  font-size: var(--font-xs); color: var(--text-muted);
-}
-.weigh-preview .weigh-name { color: var(--text); font-weight: 600; }
-.weigh-preview.error { color: var(--danger); }
+/* 手工称重入口已并入分类行（.pos-cat），弹窗内商品回显走组件 scoped 样式 */
 .weigh-qty { color: var(--text-muted); font-size: var(--font-xs); white-space: nowrap; }
 /* 结算区触屏热区 */
 .qty-ctrl button { width: var(--pos-touch-size); height: var(--pos-touch-size); }

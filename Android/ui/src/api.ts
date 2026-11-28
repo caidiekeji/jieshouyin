@@ -978,6 +978,8 @@ export const api = {
 
   // 称重码识别（SCN-02）
   lookupWeigh: (code: string) => invoke<WeighHit>('lookup_weigh', { code }),
+  // 打称重价签：按 13 位称重码打印商品名/单价/重量/金额 + 条码，返回实际打印的码
+  printWeighLabel: (code: string) => invoke<string>('print_weigh_label', { code }),
   // 顾客付款码识别：返回 'WECHAT' / 'ALIPAY'，非付款码返回 null
   detectPaymentCode: (code: string) => invoke<string | null>('detect_payment_code', { code }),
   // 报表维度（§14）

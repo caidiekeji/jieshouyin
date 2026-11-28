@@ -4337,6 +4337,74 @@ pub fn lookup_weigh(code: String, state: State<'_, AppState>) -> Result<WeighHit
     })
 }
 
+/// 打称重价签（SCN-02 配套）：按 22 前缀称重码打印「商品名 / 每千克单价 / 重量 / 金额 + CODE128」。
+/// 无秤门店先打签贴货，结账时扫码入车；与其他打印一致走网络打印机 IP:9100。
+#[tauri::command]
+pub fn print_weigh_label(code: String, state: State<'_, AppState>) -> Result<String> {
+    use checkout_core::escpos::{render_receipt, Template};
+    use checkout_core::money::cents_to_yuan;
+    use checkout_core::scanner::{parse_weighed_code, weighed_line_total, WeighMode};
+    let (_operator_id, conn) = admin_guard(&state, PERM_POS_CHECKOUT)?;
+    let code = code.trim().to_string();
+    let wc = parse_weighed_code(&code)
+        .ok_or_else(|| CoreError::Validation("称重码非法（校验位或前缀错误）".into()))?;
+    if wc.mode != WeighMode::Weight {
+        return Err(CoreError::Validation(
+            "手工称重只支持 22 前缀的克重码".into(),
+        ));
+    }
+    let (name, price): (String, i64) = conn.query_row(
+        "SELECT p.spu_name, s.sale_price_cents
+         FROM sku s JOIN spu p ON p.spu_id=s.spu_id
+         WHERE s.instore_code=?1 AND p.status=1",
+        [&wc.instore_code],
+        |r| Ok((r.get(0)?, r.get(1)?)),
+    )?;
+    let (grams, total) = weighed_line_total(price, &wc)
+        .ok_or_else(|| CoreError::Validation("称重数值非法".into()))?;
+    // 价签文本走 GBK 编码，不使用打印机字库外的 ¥ 符号，金额统一以「元」呈现。
+    let sections = serde_json::json!({
+        "header": [
+            {"type": "text", "content": name, "bold": true, "size": 1},
+            {"type": "text", "content": format!("单价 {} 元/千克", cents_to_yuan(price))},
+            {"type": "text", "content": format!("重量 {}.{:03} 千克", grams / 1000, grams % 1000)},
+            {"type": "text", "content": format!("金额 {} 元", cents_to_yuan(total)), "bold": true, "size": 1},
+        ],
+        "items": [],
+        "summary": [],
+        "footer": [
+            {"type": "barcode", "content": code.as_str(), "symbology": "CODE128", "height": 60},
+            {"type": "feed", "lines": 1},
+            {"type": "cut", "mode": "partial"},
+        ],
+    });
+    // 纸宽跟随小票模板，58/80mm 下都按实际列宽折行
+    let paper_width_mm: i32 = conn
+        .query_row(
+            "SELECT paper_width_mm FROM print_template WHERE template_id='receipt_default'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap_or(58);
+    let template = Template {
+        template_id: "weigh_label".into(),
+        paper_width_mm,
+        sections,
+    };
+    let bytes = render_receipt(&template, &std::collections::HashMap::new())?;
+    let host = cfg_get(&conn, CFG_PRINT_HOST)?.unwrap_or_default();
+    if host.trim().is_empty() {
+        return Err(CoreError::Validation(
+            "未配置打印机地址，请先到设置→打印机填写 IP".into(),
+        ));
+    }
+    let port = cfg_get(&conn, CFG_PRINT_PORT)?
+        .and_then(|s| s.trim().parse::<u16>().ok())
+        .unwrap_or(DEFAULT_PRINT_PORT);
+    checkout_core::printer::send_bytes(&host, port, &bytes)?;
+    Ok(code)
+}
+
 // ===== 报表维度（§14.2~14.5）=====
 
 #[derive(Debug, Serialize)]
@@ -6422,6 +6490,7 @@ pub fn run() {
             parse_weigh_barcode,
             detect_payment_code,
             lookup_weigh,
+            print_weigh_label,
             quote_order,
             checkout,
             park_cart,

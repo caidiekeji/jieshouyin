@@ -74,8 +74,6 @@ const iconSize = ctxIconSize ?? ICON_SIZE
       <span v-else-if="products.length" class="scan-hint">{{ products.length }} 个候选 · 点选收银</span>
     </div>
 
-    <WeighEntryPanel v-if="weigh" />
-
     <div v-if="specFilter && specOptions.length" class="pos-quick-row" aria-label="规格筛选">
       <span class="pos-quick-label">规格</span>
       <button
@@ -107,7 +105,9 @@ const iconSize = ctxIconSize ?? ICON_SIZE
     </div>
 
     <div v-else-if="!sceneCatalogOnly" class="pos-catalog">
-      <div v-if="posRootCategories.length" class="pos-cat-row">
+      <!-- 手工称重与分类同排：同为入口按钮，点开弹窗检索/称重/打价签 -->
+      <div v-if="posRootCategories.length || weigh" class="pos-cat-row">
+        <WeighEntryPanel v-if="weigh" />
         <button
           v-for="c in posRootCategories"
           :key="c.category_id"
