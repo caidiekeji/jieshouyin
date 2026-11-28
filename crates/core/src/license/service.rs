@@ -492,16 +492,16 @@ impl LicenseService {
         let system_now = Utc::now();
         let now = format_utc(&system_now);
 
-        let row: Option<(String, Option<String>)> = conn
+        let row: Option<String> = conn
             .query_row(
-                "SELECT updated_at, valid_until FROM license_state WHERE state_key = ?1",
+                "SELECT updated_at FROM license_state WHERE state_key = ?1",
                 [STATE_KEY_TRIAL],
-                |r| Ok((r.get(0)?, r.get(1)?)),
+                |r| r.get(0),
             )
             .ok();
 
         match row {
-            Some((started_at, ends_at)) => {
+            Some(started_at) => {
                 let start = parse_rfc3339(&started_at)?;
                 // 单调水位：单独持久化"见过的最大时间"。
                 // 只看 max(now, start) 不够——回拨到开始日之前时 now 永远小于 start，
@@ -532,11 +532,9 @@ impl LicenseService {
                 if watermark.map(|w| effective > w).unwrap_or(true) {
                     Self::save_trial_watermark(conn, effective)?;
                 }
-                let ends = match ends_at.as_deref().map(parse_rfc3339) {
-                    Some(Ok(t)) => t,
-                    // 记录损坏：按 start + 15 天重算，宁可多给不可提前锁定
-                    _ => start + chrono::Duration::days(TRIAL_DAYS),
-                };
+                // 到期时间始终从起始日重算：15 个自然日（含首次启动当天），
+                // 不再沿用历史记录里的旧值，避免本地日期显示比预期多一天。
+                let ends = Self::trial_ends_at(start);
                 if effective >= ends {
                     append_audit(
                         conn,
@@ -556,8 +554,8 @@ impl LicenseService {
                 Ok(snap)
             }
             None => {
-                // 首次启动：开始 15 天全功能试用
-                let ends = system_now + chrono::Duration::days(TRIAL_DAYS);
+                // 首次启动：开始 15 个自然日全功能试用
+                let ends = Self::trial_ends_at(system_now);
                 append_audit(
                     conn,
                     AuditEvent::TrialStarted,
@@ -606,6 +604,23 @@ impl LicenseService {
             [format_utc(&t)],
         )?;
         Ok(())
+    }
+
+    /// 试用到期时间：15 个自然日（含首次启动当天），最后一天可完整用到本机 23:59:59。
+    /// 只按 UTC 入库，但到期日按本机时区的自然日计算——否则 UTC 晚上起算时，
+    /// 本地日期会显示成第 16 天，用户看到「15 天试用」却给出多一天的到期日。
+    fn trial_ends_at(start: DateTime<Utc>) -> DateTime<Utc> {
+        use chrono::{Days, Local, TimeZone};
+        let start_local = Local.from_utc_datetime(&start.naive_utc());
+        let last_day = start_local.date_naive() + Days::new((TRIAL_DAYS - 1).max(0) as u64);
+        let Some(end_naive) = last_day.and_hms_opt(23, 59, 59) else {
+            return start + chrono::Duration::days(TRIAL_DAYS);
+        };
+        match Local.from_local_datetime(&end_naive).earliest() {
+            Some(dt) => dt.with_timezone(&Utc),
+            // 本地时区无法解析（夏令时缺口等极端情况）：退回满 15×24 小时，宁可多给不可提前锁定
+            None => start + chrono::Duration::days(TRIAL_DAYS),
+        }
     }
 
     fn trial_snapshot(ends: DateTime<Utc>) -> LicenseSnapshot {

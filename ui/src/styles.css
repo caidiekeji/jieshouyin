@@ -620,13 +620,28 @@ h2 { font-size: var(--font-lg); }
   padding: var(--space-2) var(--space-0);
   border-bottom: var(--border-width) solid var(--border);
 }
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--stats-col-min), 1fr)); gap: var(--space-3); margin-top: var(--space-4); }
-.stat {
-  background: var(--surface-subtle);
+/* 报表指标条：所有指标共用一张卡、竖分隔线切格——只有 2 个指标时也不会被拉成两张巨卡；
+   单格 160~240，指标多时自动换行，窄屏降为单列。 */
+.stats {
+  display: inline-flex; flex-wrap: wrap;
+  align-self: flex-start;
+  max-width: 100%;
+  margin-top: var(--space-4);
+  background: var(--panel);
+  border: var(--border-width) solid var(--border);
   border-radius: var(--radius-md);
-  padding: var(--space-3);
-  display: flex; flex-direction: column; gap: var(--space-2);
+  overflow: hidden;
 }
+.stat {
+  flex: 0 1 auto;
+  min-width: var(--stats-col-min);
+  max-width: var(--stats-col-max);
+  padding: var(--space-2) var(--space-4);
+  border-left: var(--border-width) solid var(--border);
+  display: flex; flex-direction: column; gap: var(--space-1);
+}
+.stat:first-child { border-left: 0; }
+.stat span { font-size: var(--font-xs); color: var(--text-muted); }
 .stat strong { color: var(--text); font-size: var(--font-xl); }
 /* 分段控件：互斥二选一（主题），比散落按钮更清楚地表达「同一个维度的选择」 */
 .theme-row {
@@ -960,6 +975,12 @@ h2 { font-size: var(--font-lg); }
   display: flex; gap: var(--space-2); align-items: center;
   margin-top: var(--space-2); flex-wrap: wrap;
 }
+/* 行内表单里的输入/下拉不再各占满一整行：宽屏一行排完，窄屏按最小宽自动换行 */
+.op-form .input { flex: 1 1 var(--layout-form-col-min); width: auto; min-width: 0; }
+/* 员工管理：表格四列 + 一行创建表单，宽屏收窄成可读栏宽，不再铺满整页留大段空白 */
+.card.staff-panel { max-width: var(--layout-staff-card-max); }
+.staff-panel .op-form .input { flex-basis: var(--control-input-md-width); }
+.staff-panel .op-form .btn { flex: 0 0 auto; }
 
 /* 会员识别 / 混合支付 / 二次授权 / 多维报表（v1 核心闭环接通） */
 .member-balance {

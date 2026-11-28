@@ -134,6 +134,17 @@
   --p-surface-dark-3: #262626;
   --p-border-dark: #3d3d3d;
 
+  /* 主体色（青绿 teal）：导航/页签选中与深色徽标的承载色。
+     2026-11-29 用户裁决：原石墨黑改为 #12a182，与朱红品牌色形成冷暖撞色。 */
+  --p-teal-50: #e6f5f1;
+  --p-teal-100: #c7eae2;
+  --p-teal-400: #2fbfa2;
+  --p-teal-500: #17b394;
+  --p-teal-600: #12a182;
+  --p-teal-700: #0e8a6f;
+  --p-teal-800: #0b6f59;
+  --p-teal-900: #084f40;
+
   /* ---------- primitives：刻度 ---------- */
 
   /* 间距基数 4px：由表格内最紧凑呼吸空间决定；2px 半步仅供极小控件内边距 */
@@ -241,12 +252,12 @@
   --brand-wechat: #07C160;
   --brand-alipay: #1677FF;
 
-  /* 主体色（近黑石墨）：顶栏、导航、品牌标识 */
-  --chrome: var(--p-slate-800);
-  --chrome-hover: var(--p-slate-700);
-  --chrome-active: var(--p-slate-600);
+  /* 主体色（青绿）：导航、页签、品牌标识 */
+  --chrome: var(--p-teal-600);
+  --chrome-hover: var(--p-teal-500);
+  --chrome-active: var(--p-teal-400);
   --on-chrome: var(--p-ink-0);
-  --chrome-subtle: var(--p-slate-50);
+  --chrome-subtle: var(--p-teal-50);
 
   /* 语义色生命周期 */
   --danger: var(--p-danger-500);
@@ -303,12 +314,12 @@
   /* 暗底小字：brand-300 #ff9589 对深底 ≈8.9:1 ✓ */
   --text-brand: var(--p-brand-300);
 
-  /* 主体色：暗底下提亮保证顶栏与内容区可辨 */
-  --chrome: var(--p-slate-700);
-  --chrome-hover: var(--p-slate-600);
-  --chrome-active: var(--p-slate-500);
+  /* 主体青绿：暗底压深一档，白字仍可辨 */
+  --chrome: var(--p-teal-700);
+  --chrome-hover: var(--p-teal-600);
+  --chrome-active: var(--p-teal-500);
   --on-chrome: var(--p-ink-0);
-  --chrome-subtle: var(--p-slate-900);
+  --chrome-subtle: var(--p-teal-900);
 
   /* 语义色：文字色提亮，淡底转深色 */
   --danger: var(--p-danger-500);
@@ -362,6 +373,10 @@
   --layout-form-col-min: 220px;
   /* 统计卡最小宽：2~5 个指标同一行铺开，窄屏再降列，避免尾行单卡留白 */
   --stats-col-min: 160px;
+  /* 统计单格最大宽：指标很少时不再被拉伸成两张巨卡，超出自动换行 */
+  --stats-col-max: 240px;
+  /* 员工管理卡片宽：表格四列 + 一行创建表单的可读宽度，宽屏不再铺满整页 */
+  --layout-staff-card-max: 760px;
   /* 工具栏搜索框最小宽：防止按钮挤压输入框到不可用 */
   --control-search-min-width: 200px;
 

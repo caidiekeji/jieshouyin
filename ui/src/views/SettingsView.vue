@@ -127,7 +127,7 @@ watch(configGroupTabs, (tabs) => {
           </div>
 
           <!-- 员工管理 -->
-          <div v-else-if="settingsTab === 'staff'" class="card wide">
+          <div v-else-if="settingsTab === 'staff'" class="card wide staff-panel">
             <h3>员工管理</h3>
             <table class="tbl">
               <thead><tr><th>用户名</th><th>角色</th><th>状态</th><th>操作</th></tr></thead>
