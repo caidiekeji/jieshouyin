@@ -5,6 +5,7 @@
  */
 import { useAppContext } from '../composables/useAppContext'
 import { ICON_SIZE } from '../constants'
+import type { CartLine } from '../api'
 import Icon from './Icon.vue'
 import Checkbox from './Checkbox.vue'
 
@@ -57,6 +58,17 @@ const {
   tableSentQty,
 } = useAppContext()
 const iconSize = ctxIconSize ?? ICON_SIZE
+
+/** 行金额：称重行 qty 为克、单价为每千克，按克折算并向上取整到分；贴标金额行直接采信条码金额 */
+function lineTotal(l: CartLine) {
+  if (l.weighed) return Math.ceil((l.unit_price_cents * l.qty) / 1000)
+  if (l.weighed_amount_cents != null) return l.weighed_amount_cents
+  return l.qty * effectivePrice(l)
+}
+/** 克重转千克展示（去掉多余的尾随 0） */
+function kgText(grams: number) {
+  return (grams / 1000).toFixed(3).replace(/\.?0+$/, '')
+}
 </script>
 
 <template>
@@ -107,6 +119,13 @@ const iconSize = ctxIconSize ?? ICON_SIZE
         <div v-if="l.is_chess_fee" class="qty-ctrl chess-fee-qty">
           <span>{{ l.chess_minutes }} 分钟</span>
         </div>
+        <!-- 称重行不提供件数步进：克重来自秤，改件数会破坏计价口径 -->
+        <div v-else-if="l.weighed" class="qty-ctrl weigh-qty">
+          <span>{{ kgText(l.qty) }} 千克</span>
+        </div>
+        <div v-else-if="l.weighed_amount_cents != null" class="qty-ctrl weigh-qty">
+          <span>按金额计价</span>
+        </div>
         <div v-else class="qty-ctrl">
           <button @click="changeQty(i, -1)" aria-label="减少数量"><Icon name="minus" :size="iconSize.sm" /></button>
           <input
@@ -119,7 +138,7 @@ const iconSize = ctxIconSize ?? ICON_SIZE
           />
           <button @click="changeQty(i, 1)" aria-label="增加数量"><Icon name="plus" :size="iconSize.sm" /></button>
         </div>
-        <span class="price">¥{{ formatMoney(l.qty * effectivePrice(l)) }}</span>
+        <span class="price">¥{{ formatMoney(lineTotal(l)) }}</span>
       </div>
       <div v-if="!cart.length" class="empty">购物车为空</div>
     </div>

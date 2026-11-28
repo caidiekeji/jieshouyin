@@ -430,8 +430,16 @@ export const usePosStore = defineStore('pos', {
       this.showToast(`已识别${PAY_CHANNEL_LABEL[channel] ?? channel}付款码，正在收款`)
       await this.submitCheckout()
     },
-    pushWeighToCart(hit: { sku_id: number; product_name: string; qty: number; unit_price_cents: number; line_total_cents: number }) {
-      this.cart.push({ sku_id: hit.sku_id, qty: hit.qty, unit_price_cents: hit.unit_price_cents, name: hit.product_name })
+    pushWeighToCart(hit: { sku_id: number; product_name: string; qty: number; unit_price_cents: number; line_total_cents: number; weighed: boolean }) {
+      this.cart.push({
+        sku_id: hit.sku_id,
+        qty: hit.qty,
+        unit_price_cents: hit.unit_price_cents,
+        name: hit.product_name,
+        weighed: hit.weighed,
+        weighed_grams: hit.weighed ? hit.qty : undefined,
+        weighed_amount_cents: hit.weighed ? undefined : hit.line_total_cents,
+      })
       this.showToast(`已加入称重商品：${hit.product_name}`)
     },
     focusScan() {

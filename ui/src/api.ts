@@ -20,6 +20,8 @@ export interface ProductHit {
   spu_id: number
   spu_name: string
   barcode: string
+  /** 店内码：称重商品手工检索按此精确匹配 */
+  instore_code: string
   /** 规格快照展示串，如「颜色:黑 / 尺码:M」；非规格商品为空 */
   spec_text: string
   price_cents: number
@@ -158,6 +160,11 @@ export interface CartLine {
   /** 棋牌计时生成的临时房费行，仅前端用于展示与结算 */
   is_chess_fee?: boolean
   chess_minutes?: number
+  /** 称重行（22 前缀）：qty 为克重、unit_price_cents 为每千克单价 */
+  weighed?: boolean
+  weighed_grams?: number
+  /** 称重行（24 前缀）：贴标金额（分），结算直接采信 */
+  weighed_amount_cents?: number
 }
 
 /** 收银台报价：后端口径的应收金额（原价 − 促销 − 券） */
@@ -417,6 +424,8 @@ export interface WeighHit {
   unit_price_cents: number
   line_total_cents: number
   mode: string
+  /** 22 前缀（按克）为 true：qty 是克重、单价是每千克；24 前缀为 false：qty 固定 1、单价即贴标金额 */
+  weighed: boolean
 }
 
 export interface ChannelTotal { channel: string; amount_cents: number; count: number }

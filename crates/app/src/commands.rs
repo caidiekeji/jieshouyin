@@ -870,6 +870,8 @@ pub struct ProductHit {
     pub spu_id: i64,
     pub spu_name: String,
     pub barcode: String,
+    /// 店内码：称重商品手工检索按此精确匹配（普通商品为空）。
+    pub instore_code: String,
     /// 由规格快照生成的展示串（如 颜色:黑 / 尺码:M），非规格商品为空。
     pub spec_text: String,
     pub price_cents: i64,
@@ -899,7 +901,8 @@ fn query_products(
         "SELECT s.sku_id, p.spu_id, p.spu_name, COALESCE(s.barcode,''), s.sale_price_cents,
                 s.is_weighed, s.member_price_cents, s.image_path, s.image_url,
                 COALESCE(c.name,'未分类'), p.unit,
-                COALESCE(pc.name, c.name, '未分类'), COALESCE(s.spec_json,'')
+                COALESCE(pc.name, c.name, '未分类'), COALESCE(s.spec_json,''),
+                COALESCE(s.instore_code,'')
          FROM sku s JOIN spu p ON p.spu_id=s.spu_id
          LEFT JOIN category c ON c.category_id=p.category_id
          LEFT JOIN category pc ON pc.category_id=c.parent_id
@@ -919,6 +922,7 @@ fn query_products(
                 spu_id: r.get(1)?,
                 spu_name: r.get(2)?,
                 barcode: r.get(3)?,
+                instore_code: r.get(13)?,
                 spec_text: checkout_core::catalog_ext::spec_text_from_json(&spec_json),
                 price_cents: r.get(4)?,
                 is_weighed: r.get::<_, i64>(5)? != 0,
@@ -1152,6 +1156,10 @@ pub struct CartLineInput {
     pub technician_id: Option<i64>,
     /// 棋牌计时房费行：服务端按桌台当前计费规则重算，不信任客户端单价。
     pub is_chess_fee: Option<bool>,
+    /// 称重行（22 前缀）：克重，服务端按 SKU 每千克单价折算行金额。
+    pub weighed_grams: Option<i64>,
+    /// 称重行（24 前缀）：贴标金额（分），直接作为行金额。
+    pub weighed_amount_cents: Option<i64>,
 }
 
 /// 服务端权威单价：一律取 sku.sale_price_cents，不信任客户端传价
@@ -1244,6 +1252,37 @@ fn plan_amounts(
             }
             let mut cl = checkout_core::promo::CartLine::new(l.sku_id, 1, fee.fee_cents)?;
             cl.technician_id = None;
+            cart_lines.push(cl);
+            continue;
+        }
+        // 称重行：金额贴标（24 前缀）直接采信条码金额；克重贴标（22 前缀）按每千克单价折算。
+        if let Some(cents) = l.weighed_amount_cents {
+            if cents <= 0 {
+                return Err(CoreError::Validation("称重金额非法".into()));
+            }
+            let _ = sku_sale_price(conn, l.sku_id)?;
+            let mut cl = checkout_core::promo::CartLine::new(l.sku_id, 1, cents)?;
+            cl.member_price_cents = None;
+            cart_lines.push(cl);
+            continue;
+        }
+        if let Some(grams) = l.weighed_grams {
+            if grams <= 0 || grams > 99_999 {
+                return Err(CoreError::Validation("称重克重非法".into()));
+            }
+            let price = sku_sale_price(conn, l.sku_id)?;
+            let mut cl = checkout_core::promo::CartLine::new_weighed(l.sku_id, grams, price)?;
+            if member_id.is_some() {
+                let mp: Option<i64> = conn
+                    .query_row(
+                        "SELECT member_price_cents FROM sku WHERE sku_id=?1",
+                        [l.sku_id],
+                        |r| r.get(0),
+                    )
+                    .optional()?
+                    .flatten();
+                cl.member_price_cents = mp;
+            }
             cart_lines.push(cl);
             continue;
         }
@@ -3549,6 +3588,7 @@ fn calc_refund_amounts(
             technician_id: None,
             is_gift: false,
             applied_promos: Vec::new(),
+            weighed: false,
         };
         refunds.push(checkout_core::promo::refund_for_line(
             &line, it.qty, returned,
@@ -4260,6 +4300,9 @@ pub struct WeighHit {
     pub unit_price_cents: i64,
     pub line_total_cents: i64,
     pub mode: String,
+    /// 22 前缀（按克）为 true：qty 是克重、unit_price_cents 是每千克单价；
+    /// 24 前缀（按金额）为 false：qty 固定 1、unit_price_cents 即贴标金额。
+    pub weighed: bool,
 }
 
 /// 称重店内码识别：解析 EAN-13 → 匹配 sku.instore_code → 计算行数量/金额。
@@ -4280,14 +4323,17 @@ pub fn lookup_weigh(code: String, state: State<'_, AppState>) -> Result<WeighHit
     )?;
     let (qty, total) = checkout_core::scanner::weighed_line_total(price, &wc)
         .ok_or_else(|| CoreError::Validation("称重数值非法".into()))?;
+    let weighed = matches!(wc.mode, checkout_core::scanner::WeighMode::Weight);
     let mode = format!("{:?}", wc.mode);
     Ok(WeighHit {
         sku_id,
         product_name: name,
         qty,
-        unit_price_cents: if qty > 0 { total / qty } else { total },
+        // 克重模式回传每千克单价（前端按克折算展示）；金额模式回传贴标金额
+        unit_price_cents: if weighed { price } else { total },
         line_total_cents: total,
         mode,
+        weighed,
     })
 }
 

@@ -18,6 +18,9 @@ pub struct CartLine {
     pub member_price_cents: Option<i64>,
     pub is_gift: bool,
     pub applied_promos: Vec<i64>,
+    /// 称重行：qty 为克数、unit_price_cents 为每千克单价，行金额按克折算（向上取整到分）。
+    #[serde(default)]
+    pub weighed: bool,
     /// 养生服务行指定的技师；零售与餐饮为空。
     #[serde(default)]
     pub technician_id: Option<i64>,
@@ -41,11 +44,39 @@ impl CartLine {
             is_gift: false,
             applied_promos: vec![],
             technician_id: None,
+            weighed: false,
+        })
+    }
+
+    /// 称重行构造：qty 为克数、单价为每千克，行金额向上取整到分（与称重码口径一致）。
+    pub fn new_weighed(sku_id: i64, grams: i64, unit_price_cents_per_kg: i64) -> Result<Self> {
+        if grams <= 0 || unit_price_cents_per_kg < 0 {
+            return Err(CoreError::Validation("称重数量或单价非法".into()));
+        }
+        let total = (unit_price_cents_per_kg as i128 * grams as i128 + 999) / 1000;
+        let line_total =
+            i64::try_from(total).map_err(|_| CoreError::Money("行金额溢出".into()))?;
+        Ok(Self {
+            sku_id,
+            qty: grams,
+            unit_price_cents: unit_price_cents_per_kg,
+            line_total_cents: line_total,
+            discount_cents: 0,
+            member_price_cents: None,
+            is_gift: false,
+            applied_promos: vec![],
+            technician_id: None,
+            weighed: true,
         })
     }
 
     pub fn payable(&self) -> i64 {
         self.line_total_cents - self.discount_cents
+    }
+
+    /// 参与「件数」门槛的数量：称重行的 qty 是克重，按 1 件计。
+    pub fn promo_qty(&self) -> i64 {
+        if self.weighed { 1 } else { self.qty }
     }
 }
 
@@ -137,7 +168,16 @@ pub fn calc_promotions(
             }
             if let Some(mp) = line.member_price_cents {
                 if mp >= 0 && mp < line.unit_price_cents {
-                    let md = ((line.unit_price_cents - mp) * line.qty).min(line.line_total_cents);
+                    // 称重行的会员价同样是每千克单价，需按克折算后再比较差额
+                    let md = if line.weighed {
+                        let member_total = {
+                            let raw = (mp as i128 * line.qty as i128 + 999) / 1000;
+                            i64::try_from(raw).unwrap_or(i64::MAX)
+                        };
+                        (line.line_total_cents - member_total).max(0).min(line.line_total_cents)
+                    } else {
+                        ((line.unit_price_cents - mp) * line.qty).min(line.line_total_cents)
+                    };
                     if md > 0 {
                         member_amounts[i] = md;
                     }
@@ -168,7 +208,7 @@ pub fn calc_promotions(
             if !promo.target_skus.is_empty() && !promo.target_skus.contains(&line.sku_id) {
                 continue;
             }
-            if line.qty < promo.min_qty || line.line_total_cents < promo.min_amount_cents {
+            if line.promo_qty() < promo.min_qty || line.line_total_cents < promo.min_amount_cents {
                 continue;
             }
             let base = if member_active[i] {
@@ -249,7 +289,11 @@ pub fn calc_promotions(
             })
             .map(|d| 0i64.max(d))
             .sum();
-        let qty: i64 = lines.iter().filter(|l| !l.is_gift).map(|l| l.qty).sum();
+        let qty: i64 = lines
+            .iter()
+            .filter(|l| !l.is_gift)
+            .map(|l| l.promo_qty())
+            .sum();
         if qty < promo.min_qty || base < promo.min_amount_cents {
             skipped.push(format!("整单促销 {} 未达门槛", promo.promotion_id));
             continue;
