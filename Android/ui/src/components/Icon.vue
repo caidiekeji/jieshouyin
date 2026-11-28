@@ -16,7 +16,7 @@ type StrokeIconName =
   | 'ticket' | 'pause' | 'image' | 'truck' | 'alert' | 'scale'
   | 'chat' | 'phone' | 'qr'
   | 'plus' | 'minus' | 'check' | 'close' | 'refresh' | 'edit' | 'trash'
-  | 'lock' | 'logout' | 'key' | 'chevron-down'
+  | 'lock' | 'logout' | 'key' | 'chevron-down' | 'more'
 
 type BrandIconName = 'wechat' | 'alipay'
 
