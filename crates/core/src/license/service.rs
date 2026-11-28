@@ -27,6 +27,8 @@ pub struct LicenseSnapshot {
     pub maintenance_until: Option<String>,
     /// 试用到期时间（仅 TRIAL_ACTIVE 状态有值）
     pub trial_ends_at: Option<String>,
+    /// 试用开始时间（仅 TRIAL_ACTIVE 状态有值）：UI 展示「15 个自然日」区间用，避免只看到到期日
+    pub trial_started_at: Option<String>,
 }
 
 impl LicenseSnapshot {
@@ -38,6 +40,7 @@ impl LicenseSnapshot {
             valid_until: None,
             maintenance_until: None,
             trial_ends_at: None,
+            trial_started_at: None,
         }
     }
 
@@ -549,7 +552,7 @@ impl LicenseService {
                     self.persist_state(conn, &snap)?;
                     return Ok(snap);
                 }
-                let snap = Self::trial_snapshot(ends);
+                let snap = Self::trial_snapshot(start, ends);
                 self.persist_state(conn, &snap)?;
                 Ok(snap)
             }
@@ -577,7 +580,7 @@ impl LicenseService {
                         &now,
                     ],
                 )?;
-                let snap = Self::trial_snapshot(ends);
+                let snap = Self::trial_snapshot(system_now, ends);
                 self.persist_state(conn, &snap)?;
                 Ok(snap)
             }
@@ -623,7 +626,7 @@ impl LicenseService {
         }
     }
 
-    fn trial_snapshot(ends: DateTime<Utc>) -> LicenseSnapshot {
+    fn trial_snapshot(start: DateTime<Utc>, ends: DateTime<Utc>) -> LicenseSnapshot {
         LicenseSnapshot {
             status: LicenseStatus::TRIAL_ACTIVE,
             payload: None,
@@ -631,6 +634,7 @@ impl LicenseService {
             valid_until: Some(format_utc(&ends)),
             maintenance_until: None,
             trial_ends_at: Some(format_utc(&ends)),
+            trial_started_at: Some(format_utc(&start)),
         }
     }
 
@@ -645,6 +649,7 @@ impl LicenseService {
             valid_until: payload.as_ref().and_then(|p| p.valid_until.clone()),
             maintenance_until: payload.as_ref().and_then(|p| p.maintenance_until.clone()),
             trial_ends_at: None,
+            trial_started_at: None,
             payload,
         }
     }
@@ -657,6 +662,7 @@ impl LicenseService {
             valid_until: payload.valid_until.clone(),
             maintenance_until: payload.maintenance_until.clone(),
             trial_ends_at: None,
+            trial_started_at: None,
         }
     }
 

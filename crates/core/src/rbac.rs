@@ -377,6 +377,7 @@ mod tests {
             valid_until: None,
             maintenance_until: None,
             trial_ends_at: None,
+            trial_started_at: None,
         }
     }
 

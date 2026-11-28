@@ -89,13 +89,17 @@ watch(configGroupTabs, (tabs) => {
                     <dt>授权状态</dt>
                     <dd><strong>{{ licenseStatusLabel }}</strong></dd>
                   </div>
-                  <div class="license-fact">
+                  <div v-if="license?.status !== 'TRIAL_ACTIVE'" class="license-fact">
                     <dt>有效期</dt>
                     <dd>{{ formatLocalDate(license?.valid_until) || '买断许可' }}</dd>
                   </div>
+                  <div v-if="license?.trial_started_at" class="license-fact">
+                    <dt>试用开始</dt>
+                    <dd>{{ formatLocalDate(license.trial_started_at) }}</dd>
+                  </div>
                   <div v-if="license?.trial_ends_at" class="license-fact">
                     <dt>试用期至</dt>
-                    <dd>{{ formatLocalDate(license.trial_ends_at) }}</dd>
+                    <dd>{{ formatLocalDate(license.trial_ends_at) }}（共 15 天）</dd>
                   </div>
                 </dl>
                 <div class="license-actions">

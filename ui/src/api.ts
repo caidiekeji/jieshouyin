@@ -13,6 +13,8 @@ export interface LicenseSnapshot {
   valid_until: string | null
   maintenance_until: string | null
   trial_ends_at: string | null
+  /** 试用开始时间：与到期日一起构成 15 个自然日区间 */
+  trial_started_at: string | null
 }
 
 export interface ProductHit {
