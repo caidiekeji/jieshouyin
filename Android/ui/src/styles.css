@@ -1318,7 +1318,7 @@ input, textarea, select {
     justify-content: flex-start;
     border-right: var(--border-width) solid var(--border);
     border-top: 0;
-    gap: var(--space-0_5);
+    gap: 0;
     padding: var(--space-1) var(--space-0_5);
     padding-left: max(var(--space-1), env(safe-area-inset-left));
     padding-bottom: max(var(--space-1), env(safe-area-inset-bottom));
