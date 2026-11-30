@@ -4,7 +4,6 @@ import { listen } from '@tauri-apps/api/event'
 import Icon from './components/Icon.vue'
 import ProductAdmin from './components/ProductAdmin.vue'
 import CategoryAdmin from './components/CategoryAdmin.vue'
-import SupplyAdmin from './components/SupplyAdmin.vue'
 import MemberAdmin from './components/MemberAdmin.vue'
 import OrderDetailPanel from './components/OrderDetailPanel.vue'
 import RefundPanel from './components/RefundPanel.vue'
@@ -110,17 +109,8 @@ function handlePosShortcut(e: KeyboardEvent): boolean {
 }
 function onGlobalKeydown(e: KeyboardEvent) {
   if (handlePosShortcut(e)) return
-  if (e.key !== 'Escape') return
-  if (userMenuOpen.value) { userMenuOpen.value = false; return }
-  if (lockSetupOpen.value) { cancelLockSetup(); return }
-  if (pwdDialogOpen.value) { closePwdDialog(); return }
-  if (memberDialogOpen.value) { memberDialogOpen.value = false; return }
-  if (couponDialogOpen.value) { couponDialogOpen.value = false; return }
-  if (cashDialogOpen.value) { cashDialogOpen.value = false; return }
-  if (parkDialogOpen.value) { parkDialogOpen.value = false; return }
-  if (authDialog.value) { cancelSensitiveAuth(); return }
-  if (credDialogOpen.value) { closeCredDialog(); return }
-  if (nativeDialog.value) { cancelNative(); return }
+  // 弹窗只能通过底部取消/提交关闭：ESC 仅用于收起用户下拉菜单。
+  if (e.key === 'Escape' && userMenuOpen.value) userMenuOpen.value = false
 }
 
 // 用户下拉菜单：交班/锁机/修改密码/退出统一收进账户菜单，顶部导航只留业务视图
@@ -160,29 +150,29 @@ onUnmounted(() => {
 
     <!-- 主界面 -->
     <div v-else class="shell">
-      <header class="topbar">
-        <div class="logo">
-          <span>{{ storeProfile?.store_name || '贝来' }}</span>
+      <!-- 左侧主导航：图标放大到 lg，文字在图标下方；采购盘点并入报表页，不再占据主菜单 -->
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <img src="/logo.png" alt="" class="sidebar-logo" />
+          <span class="sidebar-store">{{ storeProfile?.store_name || '贝来' }}</span>
         </div>
-        <nav class="nav">
-          <button :class="['nav-btn', { active: view === 'pos' }]" @click="goPOS"><Icon name="wallet" :size="ICON_SIZE.sm" />收银</button>
+        <nav class="nav" aria-label="主导航">
+          <button :class="['nav-btn', { active: view === 'pos' }]" @click="goPOS"><Icon name="wallet" :size="ICON_SIZE.xxl" /><span>收银</span></button>
           <template v-if="atLeast('MANAGER')">
-            <button :class="['nav-btn', { active: view === 'products' || view === 'categories' }]" @click="goProducts"><Icon name="package" :size="ICON_SIZE.sm" />商品</button>
-            <!-- 桌台/包间管理：台位的批量创建与删除集中在此，收银看板保持纯净 -->
+            <button :class="['nav-btn', { active: view === 'products' || view === 'categories' }]" @click="goProducts"><Icon name="package" :size="ICON_SIZE.xxl" /><span>商品</span></button>
             <button
               v-if="industryUi.navTables"
               :class="['nav-btn', { active: view === 'tables' }]"
               @click="view = 'tables'"
-            ><Icon name="clipboard" :size="ICON_SIZE.sm" />{{ industryUi.navTables }}</button>
-            <button :class="['nav-btn', { active: view === 'supply' }]" @click="view = 'supply'"><Icon name="truck" :size="ICON_SIZE.sm" />采购盘点</button>
-            <button :class="['nav-btn', { active: view === 'member' }]" @click="view = 'member'"><Icon name="heart" :size="ICON_SIZE.sm" />会员营销</button>
-            <button :class="['nav-btn', { active: view === 'refund' }]" @click="gotoRefund()"><Icon name="undo" :size="ICON_SIZE.sm" />退款</button>
-            <button :class="['nav-btn', { active: view === 'order' }]" @click="gotoOrderList()"><Icon name="receipt" :size="ICON_SIZE.sm" />订单</button>
-            <button :class="['nav-btn', { active: view === 'report' }]" @click="goReport"><Icon name="report" :size="ICON_SIZE.sm" />报表</button>
-            <button :class="['nav-btn', { active: view === 'settings' }]" @click="goSettings"><Icon name="settings" :size="ICON_SIZE.sm" />设置</button>
+            ><Icon name="clipboard" :size="ICON_SIZE.xxl" /><span>桌台</span></button>
+            <button :class="['nav-btn', { active: view === 'member' }]" @click="view = 'member'"><Icon name="heart" :size="ICON_SIZE.xxl" /><span>会员</span></button>
+            <button :class="['nav-btn', { active: view === 'refund' }]" @click="gotoRefund()"><Icon name="undo" :size="ICON_SIZE.xxl" /><span>退款</span></button>
+            <button :class="['nav-btn', { active: view === 'order' }]" @click="gotoOrderList()"><Icon name="receipt" :size="ICON_SIZE.xxl" /><span>订单</span></button>
+            <button :class="['nav-btn', { active: view === 'report' || view === 'supply' }]" @click="goReport"><Icon name="report" :size="ICON_SIZE.xxl" /><span>报表</span></button>
+            <button :class="['nav-btn', { active: view === 'settings' }]" @click="goSettings"><Icon name="settings" :size="ICON_SIZE.xxl" /><span>设置</span></button>
           </template>
         </nav>
-        <div class="user">
+        <div class="sidebar-foot">
           <button
             class="user-chip"
             :aria-expanded="userMenuOpen"
@@ -202,9 +192,10 @@ onUnmounted(() => {
             <button class="user-menu-item danger" role="menuitem" @click="pickMenu(doLogout)"><Icon name="logout" :size="ICON_SIZE.sm" />退出登录</button>
           </div>
         </div>
-      </header>
+      </aside>
 
-      <div v-if="banner" class="banner">{{ banner }}</div>
+      <div class="workspace">
+        <div v-if="banner" class="banner">{{ banner }}</div>
 
       <!-- 收银 -->
       <PosView v-if="view === 'pos'" />
@@ -231,14 +222,14 @@ onUnmounted(() => {
       <ChessRoomsView v-else-if="view === 'tables' && industry === 'BOARD_GAME'" />
       <WellnessRoomsView v-else-if="view === 'tables' && industry === 'WELLNESS'" />
 
-      <!-- 采购与盘点 -->
-      <SupplyAdmin v-else-if="view === 'supply'" :request-auth="requireSensitiveAuth" />
-
       <!-- 会员营销 -->
       <MemberAdmin v-else-if="view === 'member'" />
 
-      <!-- 报表 -->
-      <ReportView v-else-if="view === 'report' || view === 'shift'" />
+      <!-- 报表 / 采购盘点：共用报表中心左侧目录骨架 -->
+      <ReportView
+        v-else-if="view === 'report' || view === 'shift' || view === 'supply'"
+        :request-auth="requireSensitiveAuth"
+      />
 
 
       <!-- 退款 -->
@@ -263,6 +254,7 @@ onUnmounted(() => {
 
       <!-- 全局弹窗与状态提示 -->
       <DialogLayer />
+      </div>
     </div>
   </div>
 </template>

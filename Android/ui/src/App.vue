@@ -4,7 +4,6 @@ import { listen } from '@tauri-apps/api/event'
 import Icon from './components/Icon.vue'
 import ProductAdmin from './components/ProductAdmin.vue'
 import CategoryAdmin from './components/CategoryAdmin.vue'
-import SupplyAdmin from './components/SupplyAdmin.vue'
 import MemberAdmin from './components/MemberAdmin.vue'
 import OrderDetailPanel from './components/OrderDetailPanel.vue'
 import RefundPanel from './components/RefundPanel.vue'
@@ -111,18 +110,10 @@ function handlePosShortcut(e: KeyboardEvent): boolean {
 }
 function onGlobalKeydown(e: KeyboardEvent) {
   if (handlePosShortcut(e)) return
+  // 弹窗只能通过按钮关闭：ESC 仅收起导航面板
   if (e.key !== 'Escape') return
   if (navMoreOpen.value) { navMoreOpen.value = false; return }
-  if (userMenuOpen.value) { userMenuOpen.value = false; return }
-  if (lockSetupOpen.value) { cancelLockSetup(); return }
-  if (pwdDialogOpen.value) { closePwdDialog(); return }
-  if (memberDialogOpen.value) { memberDialogOpen.value = false; return }
-  if (couponDialogOpen.value) { couponDialogOpen.value = false; return }
-  if (cashDialogOpen.value) { cashDialogOpen.value = false; return }
-  if (parkDialogOpen.value) { parkDialogOpen.value = false; return }
-  if (authDialog.value) { cancelSensitiveAuth(); return }
-  if (credDialogOpen.value) { closeCredDialog(); return }
-  if (nativeDialog.value) { cancelNative(); return }
+  if (userMenuOpen.value) { userMenuOpen.value = false; }
 }
 
 // ===== 手机端骨架导航 =====
@@ -143,12 +134,11 @@ const navEntries = computed<NavEntry[]>(() => {
   ]
   // 桌台/包间管理：台位的批量创建与删除集中在此，收银看板保持纯净
   if (industryUi.value.navTables) {
-    items.push({ key: 'tables', label: industryUi.value.navTables, icon: 'clipboard', primary: false, active: view.value === 'tables', run: () => { view.value = 'tables' } })
+    items.push({ key: 'tables', label: '桌台', icon: 'clipboard', primary: false, active: view.value === 'tables', run: () => { view.value = 'tables' } })
   }
   items.push(
     { key: 'order', label: '订单', icon: 'receipt', primary: true, active: view.value === 'order', run: () => gotoOrderList() },
-    { key: 'report', label: '报表', icon: 'report', primary: true, active: view.value === 'report' || view.value === 'shift', run: goReport },
-    { key: 'supply', label: '采购', icon: 'truck', primary: false, active: view.value === 'supply', run: () => { view.value = 'supply' } },
+    { key: 'report', label: '报表', icon: 'report', primary: true, active: view.value === 'report' || view.value === 'shift' || view.value === 'supply', run: goReport },
     { key: 'member', label: '会员', icon: 'heart', primary: false, active: view.value === 'member', run: () => { view.value = 'member' } },
     { key: 'refund', label: '退款', icon: 'undo', primary: false, active: view.value === 'refund', run: () => gotoRefund() },
     { key: 'settings', label: '设置', icon: 'settings', primary: false, active: view.value === 'settings', run: goSettings }
@@ -308,13 +298,14 @@ onUnmounted(() => {
           <WellnessRoomsView v-else-if="view === 'tables' && industry === 'WELLNESS'" />
 
           <!-- 采购与盘点 -->
-          <SupplyAdmin v-else-if="view === 'supply'" :request-auth="requireSensitiveAuth" />
-
-          <!-- 会员营销 -->
+          <!-- 会员 -->
           <MemberAdmin v-else-if="view === 'member'" />
 
-          <!-- 报表 -->
-          <ReportView v-else-if="view === 'report' || view === 'shift'" />
+          <!-- 报表 / 采购盘点：共用报表中心骨架 -->
+          <ReportView
+            v-else-if="view === 'report' || view === 'shift' || view === 'supply'"
+            :request-auth="requireSensitiveAuth"
+          />
 
 
           <!-- 退款 -->

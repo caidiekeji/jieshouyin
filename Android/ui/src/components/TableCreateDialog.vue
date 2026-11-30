@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { formatMoney, type ProductHit, type TableCreateSpec } from '../api'
 import UiModal from './UiModal.vue'
 import UiButton from './UiButton.vue'
@@ -22,12 +22,6 @@ const props = withDefaults(defineProps<{
   capacityDefault: 4,
 })
 const emit = defineEmits<{ close: []; create: [items: TableCreateSpec[]] }>()
-
-function onEscape(e: KeyboardEvent) {
-  if (props.open && e.key === 'Escape') emit('close')
-}
-window.addEventListener('keydown', onEscape)
-onUnmounted(() => window.removeEventListener('keydown', onEscape))
 
 const prefix = ref('A')
 const startNo = ref(1)
@@ -94,7 +88,9 @@ function submit() {
     const code = `${p}${String(n).padStart(padWidth.value, '0')}`
     items.push({
       code,
-      name: namePrefix.value.trim() ? `${namePrefix.value.trim()}${code}` : code,
+      // 名称按用户填写的前缀原样生成，不自动拼编号（卡片已不显示编号，避免"一楼包厢1"这类尾号）。
+      // 未填前缀时退回编号，保证名称唯一非空。
+      name: namePrefix.value.trim() || code,
       zone: zone.value.trim(),
       seats: Math.min(50, Math.max(1, Math.floor(seats.value) || props.capacityDefault)),
       feeSkuId: props.showFee ? feeSkuId.value : null,
@@ -129,8 +125,8 @@ function submit() {
       <label class="field-label">区域
         <input v-model="zone" class="input input-sm" maxlength="12" placeholder="大厅" />
       </label>
-      <label class="field-label">名称前缀（可空）
-        <input v-model="namePrefix" class="input input-sm" maxlength="12" placeholder="如 二楼包间" />
+      <label class="field-label">台位名称（可空）
+        <input v-model="namePrefix" class="input input-sm" maxlength="12" placeholder="如 二楼包间；留空用编号" />
       </label>
       <template v-if="showFee">
         <label class="field-label tc-wide">房费商品

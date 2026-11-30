@@ -1,10 +1,17 @@
 <script setup lang="ts">
 import TableCreateDialog from '../components/TableCreateDialog.vue'
+import TableEditDialog from '../components/TableEditDialog.vue'
 import { useAppContext } from '../composables/useAppContext'
 import { useTableAdmin } from '../composables/useTableAdmin'
+import { computed } from 'vue'
 
 const { atLeast } = useAppContext()
-const { tables, busy, showCreate, err, createBatch, remove, clear } = useTableAdmin('DINING', false, '桌台')
+const {
+  tables, busy, showCreate, err, selected, editing, allSelected,
+  toggleSelect, toggleSelectAll, createBatch, update, removeMany, clear,
+} = useTableAdmin('DINING', false, '桌台')
+
+const chosen = computed(() => tables.value.filter((t) => selected.value.has(t.table_id)))
 </script>
 
 <template>
@@ -13,32 +20,60 @@ const { tables, busy, showCreate, err, createBatch, remove, clear } = useTableAd
       <div class="page-title">
         <h2>餐饮桌台管理</h2>
       </div>
-      <button v-if="atLeast('MANAGER')" class="btn primary" @click="showCreate = true">
-        批量新增
-      </button>
+      <div class="table-actions">
+        <button
+          v-if="atLeast('MANAGER')"
+          class="btn ghost danger-text"
+          :disabled="busy || !chosen.length"
+          @click="removeMany(chosen)"
+        >批量删除{{ chosen.length ? `（${chosen.length}）` : '' }}</button>
+        <button v-if="atLeast('MANAGER')" class="btn primary" @click="showCreate = true">批量新增</button>
+      </div>
     </div>
     <p v-if="err" class="error">{{ err }}</p>
-    <!-- 触屏卡片化：桌面表格行内小按钮误触率高，改为整卡热区 + 底部整宽操作 -->
-    <div class="tcard-list">
-      <div v-for="t in tables" :key="t.table_id" class="tcard">
-        <div class="tcard-head">
-          <span class="mono tcard-code">{{ t.code }}</span>
-          <span :class="t.status === 'OCCUPIED' ? 'warning-text' : ''">{{ t.status === 'OCCUPIED' ? '用餐中' : '空闲' }}</span>
-        </div>
-        <div class="tcard-line"><span class="tcard-key">名称</span><span class="tcard-value">{{ t.name }}<template v-if="t.member_phone">（会员 {{ t.member_phone }}）</template></span></div>
-        <div class="tcard-line"><span class="tcard-key">区域</span><span class="tcard-value">{{ t.zone || '未分区' }}</span></div>
-        <div class="tcard-line"><span class="tcard-key">座位</span><span class="tcard-value">{{ t.seats }}</span></div>
-        <div class="tcard-actions">
-          <button v-if="t.status === 'OCCUPIED'" class="btn" :disabled="busy" @click="clear(t)">清台</button>
-          <button v-else-if="atLeast('MANAGER')" class="btn ghost danger-text" :disabled="busy" @click="remove(t)">删除</button>
-        </div>
-      </div>
-      <div v-if="!tables.length" class="empty">还没有桌台，点击「批量新增」创建</div>
+    <div class="card">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th class="check-cell"><input type="checkbox" :checked="allSelected" :disabled="!tables.length" aria-label="全选桌台" @change="toggleSelectAll" /></th>
+            <th>编号</th><th>名称</th><th>区域</th><th class="num-cell">座位</th><th>状态</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="t in tables" :key="t.table_id">
+            <td class="check-cell"><input type="checkbox" :checked="selected.has(t.table_id)" :aria-label="`选择 ${t.name}`" @change="toggleSelect(t.table_id)" /></td>
+            <td class="mono">{{ t.code }}</td>
+            <td>{{ t.name }}<span v-if="t.member_phone" class="muted small">（会员 {{ t.member_phone }}）</span></td>
+            <td>{{ t.zone || '未分区' }}</td>
+            <td class="num-cell">{{ t.seats }}</td>
+            <td><span :class="t.status === 'OCCUPIED' ? 'warning-text' : ''">{{ t.status === 'OCCUPIED' ? '用餐中' : '空闲' }}</span></td>
+            <td class="row-actions-cell">
+              <div class="row-actions">
+                <button v-if="t.status === 'OCCUPIED'" class="btn btn-sm" :disabled="busy" @click="clear(t)">清台</button>
+                <template v-if="atLeast('MANAGER')">
+                  <button class="btn btn-sm ghost" :disabled="busy" @click="editing = t">编辑</button>
+                  <button class="btn btn-sm ghost danger-text" :disabled="busy" @click="removeMany([t])">删除</button>
+                </template>
+              </div>
+            </td>
+          </tr>
+          <tr v-if="!tables.length"><td colspan="7" class="empty">还没有桌台，点击「批量新增」创建</td></tr>
+        </tbody>
+      </table>
     </div>
     <TableCreateDialog
       :open="showCreate" title="餐饮桌台" capacity-label="座位" :capacity-default="4"
       :show-fee="false" :fee-products="[]" default-prefix="A"
       @close="showCreate = false" @create="createBatch"
     />
+    <TableEditDialog
+      :open="!!editing" :table="editing" capacity-label="座位"
+      @close="editing = null" @save="update"
+    />
   </main>
 </template>
+
+<style scoped>
+.table-actions { display: flex; gap: var(--space-2); margin-left: auto; }
+.check-cell { width: var(--space-8); text-align: center; }
+</style>

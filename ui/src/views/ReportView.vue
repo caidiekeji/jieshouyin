@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import DateRangePicker from '../components/DateRangePicker.vue'
 import ReportDashboard from '../components/ReportDashboard.vue'
+import SupplyAdmin from '../components/SupplyAdmin.vue'
 import { useAppContext } from '../composables/useAppContext'
+
+defineProps<{ requestAuth?: (action: string, onApproved: () => void | Promise<void>) => void }>()
 
 const ctx = useAppContext()
 const {
@@ -67,9 +70,9 @@ function openOrderMetric() {
 </script>
 
 <template>
-      <main v-if="view === 'report' || view === 'shift'" :class="['admin-shell', { 'shift-only': view === 'shift' }]">
+      <main v-if="view === 'report' || view === 'shift' || view === 'supply'" :class="['admin-shell', { 'shift-only': view === 'shift' }]">
         <!-- 报表中心：经营总览置顶，明细报表按域分组；收银员交班视图不展示目录 -->
-        <aside v-if="view === 'report'" class="admin-side report-side">
+        <aside v-if="view !== 'shift'" class="admin-side report-side">
           <div class="admin-side-title">报表中心</div>
           <button :class="['report-nav-item', { active: reportTool === 'dashboard' }]" @click="openTool('dashboard')">经营总览</button>
           <div v-for="g in reportGroups" :key="g.name" class="report-nav-group">
@@ -83,13 +86,17 @@ function openOrderMetric() {
           </div>
           <div class="report-nav-group">
             <div class="report-nav-title">工具</div>
+            <button :class="['report-nav-item', { active: view === 'supply' }]" @click="view = 'supply'">采购盘点</button>
             <button :class="['report-nav-item', { active: reportTool === 'shift' }]" @click="openTool('shift')">班次管理</button>
             <button :class="['report-nav-item', { active: reportTool === 'orderOp' }]" @click="openTool('orderOp')">订单作废 / 退货</button>
           </div>
         </aside>
         <section class="admin-main">
+          <!-- 采购盘点：从主导航移入报表中心，复用报表左侧目录骨架 -->
+          <SupplyAdmin v-if="view === 'supply'" :request-auth="requestAuth" />
+
           <!-- 经营总览（仪表盘）：环比对比 + 趋势 + 支付/TOP5 -->
-          <ReportDashboard v-if="reportTool === 'dashboard'" />
+          <ReportDashboard v-else-if="reportTool === 'dashboard'" />
 
           <!-- 报表查询：统一骨架 = 日期条 + 指标卡 + 表格 -->
           <template v-else-if="!reportTool">

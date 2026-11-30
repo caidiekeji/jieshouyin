@@ -176,10 +176,10 @@ onUnmounted(() => {
       @click="pick(t)"
     >
       <header>
-        <strong>{{ t.code }}</strong>
+        <strong>{{ t.name }}</strong>
         <span>{{ t.zone || '未分区' }} · {{ t.seats }}座</span>
       </header>
-      <p>{{ t.name }}<span v-if="t.member_phone" class="scene-member-tag">会员 {{ t.member_phone }}</span></p>
+      <p v-if="t.member_phone" class="scene-member-tag">会员 {{ t.member_phone }}</p>
       <div class="scene-foot">
         <span v-if="t.status === 'OCCUPIED'" class="occupied-state">用餐中 · {{ elapsed(t) }}</span>
         <span v-else class="free-state">空闲</span>

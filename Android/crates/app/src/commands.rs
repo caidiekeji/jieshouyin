@@ -294,6 +294,19 @@ pub fn create_service_table(
     )
 }
 
+/// 编辑桌台基础信息（名称/区域/座位）：管理动作，编码不改。
+#[tauri::command]
+pub fn update_service_table(
+    table_id: i64,
+    name: String,
+    zone: String,
+    seats: i64,
+    state: State<'_, AppState>,
+) -> Result<()> {
+    let (_op, conn) = admin_guard(&state, PERM_PRODUCT_EDIT)?;
+    checkout_core::service::update_table(&conn, table_id, &name, &zone, seats)
+}
+
 #[tauri::command]
 pub fn delete_service_table(table_id: i64, state: State<'_, AppState>) -> Result<()> {
     let (_op, conn) = admin_guard(&state, PERM_PRODUCT_EDIT)?;
@@ -6244,6 +6257,7 @@ pub fn run() {
             list_pos_categories,
             list_service_tables,
             create_service_table,
+            update_service_table,
             delete_service_table,
             open_service_table,
             rebind_service_table_member,

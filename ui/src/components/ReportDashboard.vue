@@ -135,20 +135,20 @@ const isEmpty = computed(() => {
       </span>
     </div>
 
-    <!-- 加载骨架：形状对齐真实指标卡（标签条 + 大数字条），禁通用转圈 -->
+      <!-- 加载骨架：形状对齐真实指标条（标签条 + 大数字条），禁通用转圈 -->
     <div v-if="dashLoading" class="rpt-kpis" aria-label="加载中">
       <div v-for="i in 6" :key="i" class="rpt-kpi rpt-skeleton"><span class="rpt-skeleton-label"></span><span class="rpt-skeleton-value"></span></div>
     </div>
 
     <template v-else-if="dashData">
       <!-- 空态：区间与对比期都无订单 -->
-      <div v-if="isEmpty" class="card rpt-empty">
+      <div v-if="isEmpty" class="rpt-empty">
         <p>所选区间暂无订单数据</p>
         <p class="muted small">试试快捷区间「近7天」或「本月」，或调整日期后重查</p>
       </div>
 
       <template v-else>
-        <!-- 核心指标 ×4：大数字 + 环比徽标同排，方向与幅度一眼可读 -->
+        <!-- 核心指标：单条数据表（非卡片），列间用 1px 分隔线，扫读密度对齐竞品报表 -->
         <div class="rpt-kpis">
           <div v-for="k in kpis" :key="k.label" class="rpt-kpi">
             <span class="rpt-kpi-label">{{ k.label }}</span>
@@ -166,8 +166,8 @@ const isEmpty = computed(() => {
         </div>
 
         <div class="rpt-cols">
-          <!-- 趋势对比：本期实色 + 对比期灰阶，横向条形自上而下按桶排布 -->
-          <div class="card rpt-trend">
+          <!-- 趋势对比：单表分区 + 横条（无卡片），本期实色 / 对比期灰阶 -->
+          <section class="rpt-section rpt-trend">
             <h4>营业额趋势 <span class="muted small">（{{ dashGrain === 'day' ? '逐日' : dashGrain === 'week' ? '逐周' : '逐月' }} · 实色本期 / 灰色对比期）</span></h4>
             <div class="rpt-bars">
               <div v-for="b in buckets" :key="b.label" class="rpt-bar-row">
@@ -179,11 +179,11 @@ const isEmpty = computed(() => {
                 <span class="rpt-bar-value">{{ formatMoney(b.cur) }}</span>
               </div>
             </div>
-          </div>
+          </section>
 
           <div class="rpt-side">
             <!-- 时段销售：sales_hourly 横条，高峰时段打标；失败/空态块内兜底 -->
-            <div class="card rpt-hours">
+            <section class="rpt-section rpt-hours">
               <h4>时段销售 <span v-if="peakHour" class="muted small">（高峰 {{ peakHour }}）</span></h4>
               <div v-if="hoursLoading" class="empty">时段数据加载中…</div>
               <div v-else-if="hours.length" class="rpt-bars rpt-bars--compact">
@@ -196,9 +196,9 @@ const isEmpty = computed(() => {
                 </div>
               </div>
               <div v-else class="empty">区间内无分时段销售</div>
-            </div>
+            </section>
             <!-- 支付占比：金额 + 占比条 -->
-            <div class="card rpt-pay">
+            <section class="rpt-section rpt-pay">
               <h4>支付方式</h4>
               <div v-if="payments.length" class="rpt-pay-list">
                 <div v-for="p in payments" :key="p.channel" class="rpt-pay-row">
@@ -209,9 +209,9 @@ const isEmpty = computed(() => {
                 </div>
               </div>
               <div v-else class="empty">区间内无支付记录</div>
-            </div>
+            </section>
             <!-- TOP5 商品 -->
-            <div class="card rpt-top">
+            <section class="rpt-section rpt-top">
               <h4>销量 TOP5</h4>
               <ol v-if="topProducts.length" class="rpt-top-list">
                 <li v-for="(t, i) in topProducts" :key="t.name">
@@ -222,7 +222,7 @@ const isEmpty = computed(() => {
                 </li>
               </ol>
               <div v-else class="empty">区间内无商品动销</div>
-            </div>
+            </section>
           </div>
         </div>
       </template>

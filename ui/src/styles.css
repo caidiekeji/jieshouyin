@@ -183,28 +183,43 @@ h2 { font-size: var(--font-lg); }
 }
 .error { color: var(--danger); margin: var(--space-0); font-size: var(--font-xs); }
 
-.shell { height: 100%; display: flex; flex-direction: column; }
-.topbar {
-  height: var(--layout-topbar-height);
-  background: var(--panel);
-  color: var(--text);
-  border-bottom: var(--border-width) solid var(--border);
-  display: flex; align-items: center;
-  padding: var(--space-0) var(--space-4); gap: var(--space-6);
+.shell { height: 100%; display: flex; flex-direction: row; }
+/* 左侧主导航：竖向菜单，图标放大置于文字上方；顶栏收进侧栏底部账户区 */
+.sidebar {
+  width: var(--layout-side-nav-width); flex-shrink: 0;
+  height: 100%; display: flex; flex-direction: column;
+  background: var(--chrome); color: var(--on-chrome);
+  border-right: var(--border-width) solid var(--border);
 }
-.logo { display: flex; align-items: center; gap: var(--space-2); font-weight: 600; color: var(--text); flex-shrink: 0; }
-/* 导航项多且不可折行：窄屏由导航自身横向滚动，不挤压两侧品牌与账户区 */
-.nav { display: flex; gap: var(--space-1); flex: 1; min-width: 0; overflow-x: auto; }
+.sidebar-brand {
+  display: flex; align-items: center; gap: var(--space-2);
+  height: var(--layout-topbar-height); padding: var(--space-0) var(--space-4);
+  border-bottom: var(--border-width) solid var(--border-strong);
+  font-weight: 600; font-size: var(--font-md); flex-shrink: 0;
+}
+.sidebar-logo { width: var(--space-6); height: var(--space-6); object-fit: contain; }
+.sidebar-store { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 菜单区：单列滚动，每项图标 + 文字，触控热区充足 */
+.nav {
+  display: flex; flex-direction: column; gap: var(--space-1);
+  flex: 1; min-height: 0; overflow-y: auto;
+  padding: var(--space-3) var(--space-2);
+}
 .nav-btn {
-  display: inline-flex; align-items: center; gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--space-1); min-height: var(--nav-item-height);
+  padding: var(--space-2);
   border: none; border-radius: var(--radius-sm);
-  background: transparent; color: var(--text-muted); cursor: pointer;
+  background: transparent; color: var(--on-chrome); opacity: 0.82;
+  font-size: var(--font-sm); cursor: pointer;
 }
-.nav-btn:hover { background: var(--surface-subtle); color: var(--text); }
-.nav-btn.active { background: var(--chrome); color: var(--on-chrome); font-weight: 600; }
-/* 选中态悬停：石墨提亮一档，保持撞色组合不退回品牌红 */
-.nav-btn.active:hover { background: var(--chrome-hover); color: var(--on-chrome); }
+.nav-btn span { white-space: nowrap; }
+.nav-btn:hover { background: var(--chrome-hover); opacity: 1; }
+.nav-btn.active { background: var(--chrome-active); color: var(--on-chrome); opacity: 1; font-weight: 600; }
+.nav-btn.active:hover { background: var(--chrome-active); }
+/* 侧栏底部账户区：下拉菜单向上展开 */
+.sidebar-foot { position: relative; flex-shrink: 0; padding: var(--space-2); border-top: var(--border-width) solid var(--border-strong); }
+.workspace { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 /* 用户区：账户下拉菜单容器，定位锚点 */
 .user { position: relative; display: flex; align-items: center; color: var(--text); flex-shrink: 0; }
 .user-chip {
@@ -219,7 +234,7 @@ h2 { font-size: var(--font-lg); }
 .user-caret { color: var(--text-muted); transition: transform var(--duration-fast) var(--ease-out); }
 .user-caret.open { transform: rotate(180deg); }
 .user-menu {
-  position: absolute; top: calc(100% + var(--space-2)); right: 0; z-index: var(--z-overlay);
+  position: absolute; bottom: calc(100% + var(--space-2)); left: 0; right: 0; z-index: var(--z-overlay);
   min-width: 160px;
   background: var(--panel); color: var(--text);
   border: var(--border-width) solid var(--border-strong);
@@ -508,6 +523,12 @@ h2 { font-size: var(--font-lg); }
 }
 .total { display: flex; justify-content: space-between; align-items: center; font-size: var(--font-md); }
 .total strong { color: var(--brand); font-size: var(--font-2xl); }
+/* 弹窗底部动作区：分隔线 + 充足上留白，避免按钮贴住内容行 */
+.modal > .actions {
+  display: flex; justify-content: flex-end; gap: var(--space-2); flex-wrap: wrap;
+  padding-top: var(--space-4); margin-top: var(--space-1);
+  border-top: var(--border-width) solid var(--border);
+}
 .actions { display: flex; justify-content: flex-end; gap: var(--space-2); flex-wrap: wrap; }
 /* 收银动作区：收款是唯一主行动，占满剩余宽度；挂单保持内容宽 */
 .checkout-actions { gap: var(--space-1); padding-top: var(--space-0_5); }
@@ -540,7 +561,7 @@ h2 { font-size: var(--font-lg); }
 }
 .admin-main {
   min-width: 0; overflow-y: auto;
-  padding: var(--space-5) var(--space-6);
+  padding: var(--space-6) var(--space-8);
 }
 .settings-content { display: flex; flex-direction: column; gap: var(--space-4); }
 /* 设置中心：一级导航恢复左栏（admin-shell + admin-side），内容区沿用 admin-main 独立滚动。
@@ -659,7 +680,7 @@ h2 { font-size: var(--font-lg); }
 /* 后台管理通用：页头 / 页签 / 工具栏 / 表格 / 行内表单（原三组件 scoped 重复定义上移去重） */
 .tbl { width: 100%; border-collapse: collapse; font-size: var(--font-sm); margin-top: var(--space-2); }
 .tbl th, .tbl td {
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
   text-align: left;
   border-bottom: var(--border-width) solid var(--border);
   /* 单元格内容允许断词折行：卡片不再自带横向滚动，长内容折行而非撑破表格 */
@@ -759,14 +780,21 @@ h2 { font-size: var(--font-lg); }
 /* ---------- 经营总览仪表盘（栅格规律对标仪表盘设计惯例：区块距 20px / 卡距 16px / 卡内距 20px）---------- */
 .rpt-dash { display: flex; flex-direction: column; gap: var(--space-5); }
 .rpt-dash-head { display: flex; align-items: center; gap: var(--space-3); }
-.rpt-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-4); }
-.rpt-kpi {
-  display: flex; flex-direction: column; gap: var(--space-2);
-  padding: var(--space-5);
-  background: var(--panel); color: var(--text);
-  border: var(--border-width) solid var(--border);
-  border-radius: var(--radius-sm);
+/* 指标区：竞品报表通行做法是顶部一条数据表而非一排卡片——
+   去掉卡片背景/描边/圆角，改用 1px 右分隔线，数字扫读更连贯。 */
+.rpt-kpis {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--stats-col-min), 1fr));
+  border-top: var(--hairline) solid var(--chrome);
+  border-bottom: var(--border-width) solid var(--border);
+  background: var(--panel);
 }
+.rpt-kpi {
+  display: flex; flex-direction: column; gap: var(--space-1);
+  padding: var(--space-4) var(--space-5);
+  color: var(--text);
+  border-right: var(--border-width) solid var(--border);
+}
+.rpt-kpi:last-child { border-right: 0; }
 .rpt-kpi-label { color: var(--text-muted); font-size: var(--font-sm); }
 .rpt-kpi-row { display: flex; align-items: baseline; gap: var(--space-2); }
 .rpt-kpi-value { font-size: var(--font-kpi); font-variant-numeric: tabular-nums; line-height: 1.1; }
@@ -779,9 +807,13 @@ h2 { font-size: var(--font-lg); }
 .rpt-delta.up { background: var(--success-subtle); color: var(--success-text); }
 .rpt-delta.down { background: var(--danger-subtle); color: var(--danger); }
 .rpt-delta.none { color: var(--text-muted); background: var(--surface-subtle); }
-.rpt-cols { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
-.rpt-trend, .rpt-pay, .rpt-top, .rpt-hours { padding: var(--space-5); }
-.rpt-trend h4, .rpt-pay h4, .rpt-top h4, .rpt-hours h4 { margin: 0 0 var(--space-3); }
+.rpt-cols { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+/* 报表分区：无卡片，标题下 1px 分隔线 + 充足留白，避免"一屏全是卡片" */
+.rpt-section { padding: var(--space-4) var(--space-2); border-top: var(--border-width) solid var(--border); }
+.rpt-section h4, .rpt-trend h4, .rpt-pay h4, .rpt-top h4, .rpt-hours h4 {
+  margin: 0 0 var(--space-4); font-size: var(--font-md); font-weight: 600;
+}
+.rpt-side { gap: var(--space-4); }
 /* 时段销售：比趋势条更紧凑，多时段滚动不撑破侧栏 */
 .rpt-bars--compact { max-height: 220px; }
 /* 支付占比条：横跨整行（金额/份额之后第四个 grid 子项） */

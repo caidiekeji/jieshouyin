@@ -97,8 +97,8 @@ async function runAction(fn: () => Promise<unknown>) {
     >
       <span class="bed-badge">{{ room.seats }}床</span>
       <div class="room-main">
-        <strong>{{ room.code }}</strong>
-        <span>{{ room.name }} · {{ room.zone || '未分区' }}</span>
+        <strong>{{ room.name }}</strong>
+        <span>{{ room.zone || '未分区' }}</span>
         <span class="fee">{{ feeOf(room) ? `${feeOf(room)!.spu_name} ¥${formatMoney(feeOf(room)!.price_cents)}` : '未绑定房费' }}</span>
       </div>
       <div class="room-side">

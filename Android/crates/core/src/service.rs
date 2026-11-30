@@ -234,6 +234,36 @@ pub fn create_table(
     Ok(conn.last_insert_rowid())
 }
 
+/// 编辑桌台基础信息：名称/区域/座位，不改动编码与状态。
+pub fn update_table(
+    conn: &Connection,
+    table_id: i64,
+    name: &str,
+    zone: &str,
+    seats: i64,
+) -> Result<()> {
+    let name = name.trim();
+    if name.is_empty() || name.chars().count() > 20 {
+        return Err(CoreError::Validation("桌台名称必填且不超过 20 字".into()));
+    }
+    if !(1..=50).contains(&seats) {
+        return Err(CoreError::Validation("桌台座位数需在 1–50".into()));
+    }
+    let exists: i64 = conn.query_row(
+        "SELECT COUNT(*) FROM service_table WHERE table_id=?1",
+        [table_id],
+        |r| r.get(0),
+    )?;
+    if exists == 0 {
+        return Err(CoreError::Validation(format!("桌台 {table_id} 不存在")));
+    }
+    conn.execute(
+        "UPDATE service_table SET name=?1, zone=?2, seats=?3 WHERE table_id=?4",
+        params![name, zone.trim(), seats, table_id],
+    )?;
+    Ok(())
+}
+
 /// 删除桌台：只允许空闲桌台，占用中必须先清台。
 pub fn delete_table(conn: &Connection, table_id: i64) -> Result<()> {
     let status: String = conn

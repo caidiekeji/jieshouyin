@@ -52,8 +52,8 @@ const {
       :class="['scene-card', room.status.toLowerCase(), { active: room.table_id === activeTableId }]"
       @click="pick(room)"
     >
-      <header><strong>{{ room.code }}</strong><span>{{ room.zone || '未分区' }} · {{ room.seats }}人</span></header>
-      <p>{{ room.name }}<span v-if="room.member_phone" class="scene-member-tag">会员 {{ room.member_phone }}</span></p>
+      <header><strong>{{ room.name }}</strong><span>{{ room.zone || '未分区' }} · {{ room.seats }}人</span></header>
+      <p v-if="room.member_phone" class="scene-member-tag">会员 {{ room.member_phone }}</p>
       <div class="clock">{{ room.status === 'OCCUPIED' ? elapsed(room) : '待开台' }}</div>
       <div class="scene-foot">
         <span v-if="feeOf(room)" class="fee">{{ feeOf(room)!.spu_name }} ¥{{ formatMoney(feeOf(room)!.price_cents) }}{{ room.fee_unit === 'HOUR' ? '/小时' : '/分钟' }}</span>

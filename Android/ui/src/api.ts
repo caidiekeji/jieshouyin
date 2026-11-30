@@ -681,6 +681,8 @@ export const api = {
       minMinutes,
       roundMinutes,
     }),
+  updateServiceTable: (tableId: number, name: string, zone: string, seats: number) =>
+    invoke<void>('update_service_table', { tableId, name, zone, seats }),
   deleteServiceTable: (tableId: number) =>
     invoke<void>('delete_service_table', { tableId }),
   openServiceTable: (tableId: number, cartJson: string, memberId: number | null = null) =>

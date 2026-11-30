@@ -596,6 +596,12 @@ h2 { font-size: var(--font-lg); }
 }
 .total { display: flex; justify-content: space-between; align-items: center; font-size: var(--font-md); }
 .total strong { color: var(--brand); font-size: var(--font-2xl); }
+/* 弹窗底部动作区：分隔线 + 上留白 */
+.modal > .actions {
+  display: flex; justify-content: flex-end; gap: var(--space-2); flex-wrap: wrap;
+  padding-top: var(--space-4); margin-top: var(--space-1);
+  border-top: var(--border-width) solid var(--border);
+}
 .actions { display: flex; justify-content: flex-end; gap: var(--space-2); flex-wrap: wrap; }
 /* 收银动作区：收款是唯一主行动，占满剩余宽度；挂单保持内容宽 */
 .checkout-actions { gap: var(--space-1); padding-top: var(--space-0_5); }
@@ -738,7 +744,7 @@ h2 { font-size: var(--font-lg); }
 /* 后台管理通用：页头 / 页签 / 工具栏 / 表格 / 行内表单（原三组件 scoped 重复定义上移去重） */
 .tbl { width: 100%; border-collapse: collapse; font-size: var(--font-sm); margin-top: var(--space-2); }
 .tbl th, .tbl td {
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
   text-align: left;
   border-bottom: var(--border-width) solid var(--border);
   /* 单元格内容允许断词折行：卡片不再自带横向滚动，长内容折行而非撑破表格 */
@@ -1788,14 +1794,22 @@ input, textarea, select {
 .rpt-dash { display: flex; flex-direction: column; gap: var(--space-4); }
 .rpt-dash-head { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
 .rpt-grain .seg-btn { min-height: var(--touch-target-min); min-width: 56px; }
-.rpt-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4); }
+/* 指标区与桌面端一致：竞品报表为一条数据表，不用一排卡片；移动端两列 */
+.rpt-kpis {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  border-top: var(--hairline) solid var(--chrome);
+  border-bottom: var(--border-width) solid var(--border);
+  background: var(--panel);
+}
 .rpt-kpi {
   display: flex; flex-direction: column; gap: var(--space-2);
   padding: var(--space-4);
-  background: var(--panel); color: var(--text);
-  border: var(--border-width) solid var(--border);
-  border-radius: var(--radius-sm);
+  color: var(--text);
+  border-right: var(--border-width) solid var(--border);
+  border-bottom: var(--border-width) solid var(--border);
 }
+.rpt-kpi:nth-child(2n) { border-right: 0; }
+.rpt-section { padding: var(--space-4) var(--space-2); border-top: var(--border-width) solid var(--border); }
 .rpt-kpi-label { color: var(--text-muted); font-size: var(--font-sm); }
 .rpt-kpi-row { display: flex; align-items: baseline; gap: var(--space-2); }
 .rpt-kpi-value { font-size: var(--font-kpi); font-variant-numeric: tabular-nums; line-height: 1.1; }

@@ -345,6 +345,8 @@
 /* ---------- semantic：布局尺度（表达位置，不属于原料刻度） ---------- */
 :root {
   --layout-topbar-height: 56px;
+  /* 侧栏菜单项高度：图标 24 + 文字 13 + 上下留白，触控热区 ≥56px */
+  --nav-item-height: 64px;
   --layout-auth-width: 460px;
   /* 弹窗基础最小宽：小弹窗不再被登录卡宽度顶宽 */
   --layout-modal-min: 400px;

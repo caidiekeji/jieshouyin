@@ -5,8 +5,8 @@ import { parseMoney } from '../stores/ops'
 import { useAppContext } from '../composables/useAppContext'
 
 /**
- * 经营总览仪表盘（Android 分叉）：指标卡用触屏卡片形态（复用 .tcard 视觉），
- * 单列堆叠布局适配横屏矮屏与竖屏；数据由 ops.runDashboard 前端聚合；时段销售另拉 sales_hourly。
+ * 经营总览仪表盘：数据由 ops.runDashboard 前端聚合（sales_daily ×2 期 + profit ×2 期 +
+ * product_ranking + payment_summary），本组件只做呈现与粒度切换；时段销售另拉 sales_hourly。
  * 环比口径：delta = (本期−对比期)/对比期；对比期 ≤0 时无意义，显示「—」。
  */
 const { dashData, dashGrain, dashLoading, setDashGrain, formatMoney } = useAppContext()
@@ -42,6 +42,7 @@ function ratePct(part: number, whole: number): string {
   return `${Math.round((part / whole) * 1000) / 10}%`
 }
 
+/** 趋势桶：本期桶 + 对比期桶按下标对齐（同粒度同长度，最后一个桶可能不对齐，容错截断） */
 const buckets = computed(() => {
   const d = dashData.value
   if (!d) return []
@@ -55,8 +56,8 @@ const buckets = computed(() => {
 const maxBar = computed(() => Math.max(1, ...buckets.value.flatMap((b) => [b.cur, b.cmp ?? 0])))
 
 function bucketLabel(key: string, grain: string): string {
-  if (grain === 'month') return key.slice(2)
-  const d = key.slice(5)
+  if (grain === 'month') return key.slice(2) // 26-01
+  const d = key.slice(5) // MM-DD
   return grain === 'week' ? `${d} 周` : d
 }
 function barPct(v: number): string {
@@ -101,7 +102,10 @@ const peakHour = computed(() => {
 })
 
 const topProducts = computed(() => dashData.value?.current.topProducts ?? [])
-const payments = computed(() => (dashData.value?.current.payments ?? []).filter((p) => p.amountCents > 0))
+const payments = computed(() => {
+  const list = dashData.value?.current.payments ?? []
+  return list.filter((p) => p.amountCents > 0)
+})
 const payTotal = computed(() => payments.value.reduce((s, p) => s + p.amountCents, 0))
 function payPct(amountCents: number): string {
   return payTotal.value > 0 ? pctOf(amountCents, payTotal.value) : '0%'
@@ -114,7 +118,7 @@ const isEmpty = computed(() => {
 
 <template>
   <div class="rpt-dash">
-    <!-- 粒度切换：日 / 周 / 月；48px 热区 -->
+    <!-- 粒度切换：日 / 周 / 月，切换即重查对比期 -->
     <div class="rpt-dash-head">
       <div class="seg rpt-grain" role="tablist" aria-label="对比粒度">
         <button
@@ -131,20 +135,20 @@ const isEmpty = computed(() => {
       </span>
     </div>
 
-    <!-- 加载骨架：形状对齐真实指标卡（标签条 + 大数字条），禁通用转圈 -->
+      <!-- 加载骨架：形状对齐真实指标条（标签条 + 大数字条），禁通用转圈 -->
     <div v-if="dashLoading" class="rpt-kpis" aria-label="加载中">
       <div v-for="i in 6" :key="i" class="rpt-kpi rpt-skeleton"><span class="rpt-skeleton-label"></span><span class="rpt-skeleton-value"></span></div>
     </div>
 
     <template v-else-if="dashData">
       <!-- 空态：区间与对比期都无订单 -->
-      <div v-if="isEmpty" class="card rpt-empty">
+      <div v-if="isEmpty" class="rpt-empty">
         <p>所选区间暂无订单数据</p>
         <p class="muted small">试试快捷区间「近7天」或「本月」，或调整日期后重查</p>
       </div>
 
       <template v-else>
-        <!-- 核心指标 ×4：触屏卡片，大数字 + 环比徽标同排 -->
+        <!-- 核心指标：单条数据表（非卡片），列间用 1px 分隔线，扫读密度对齐竞品报表 -->
         <div class="rpt-kpis">
           <div v-for="k in kpis" :key="k.label" class="rpt-kpi">
             <span class="rpt-kpi-label">{{ k.label }}</span>
@@ -161,62 +165,64 @@ const isEmpty = computed(() => {
           </div>
         </div>
 
-        <!-- 趋势对比：本期实色 + 对比期灰阶；触屏卡片内纵向滑动 -->
-        <div class="card rpt-trend">
-          <h4>营业额趋势 <span class="muted small">（{{ dashGrain === 'day' ? '逐日' : dashGrain === 'week' ? '逐周' : '逐月' }} · 实色本期 / 灰色对比期）</span></h4>
-          <div class="rpt-bars">
-            <div v-for="b in buckets" :key="b.label" class="rpt-bar-row">
-              <span class="rpt-bar-label">{{ b.label }}</span>
-              <div class="rpt-bar-track">
-                <div class="rpt-bar cur" :style="{ width: barPct(b.cur) }"></div>
-                <div v-if="b.cmp != null" class="rpt-bar cmp" :style="{ width: barPct(b.cmp) }"></div>
-              </div>
-              <span class="rpt-bar-value">{{ formatMoney(b.cur) }}</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="rpt-side">
-          <!-- 时段销售：sales_hourly 横条，高峰时段打标；失败/空态块内兜底 -->
-          <div class="card rpt-hours">
-            <h4>时段销售 <span v-if="peakHour" class="muted small">（高峰 {{ peakHour }}）</span></h4>
-            <div v-if="hoursLoading" class="empty">时段数据加载中…</div>
-            <div v-else-if="hours.length" class="rpt-bars rpt-bars--compact">
-              <div v-for="h in hours" :key="h.hour" class="rpt-bar-row">
-                <span class="rpt-bar-label">{{ h.hour }}</span>
+        <div class="rpt-cols">
+          <!-- 趋势对比：单表分区 + 横条（无卡片），本期实色 / 对比期灰阶 -->
+          <section class="rpt-section rpt-trend">
+            <h4>营业额趋势 <span class="muted small">（{{ dashGrain === 'day' ? '逐日' : dashGrain === 'week' ? '逐周' : '逐月' }} · 实色本期 / 灰色对比期）</span></h4>
+            <div class="rpt-bars">
+              <div v-for="b in buckets" :key="b.label" class="rpt-bar-row">
+                <span class="rpt-bar-label">{{ b.label }}</span>
                 <div class="rpt-bar-track">
-                  <div class="rpt-bar cur" :style="{ width: pctOf(h.cents, maxHourBar) }"></div>
+                  <div class="rpt-bar cur" :style="{ width: barPct(b.cur) }"></div>
+                  <div v-if="b.cmp != null" class="rpt-bar cmp" :style="{ width: barPct(b.cmp) }"></div>
                 </div>
-                <span class="rpt-bar-value">{{ h.amount }}</span>
+                <span class="rpt-bar-value">{{ formatMoney(b.cur) }}</span>
               </div>
             </div>
-            <div v-else class="empty">区间内无分时段销售</div>
-          </div>
-          <!-- 支付占比：金额 + 占比条 -->
-          <div class="card rpt-pay">
-            <h4>支付方式</h4>
-            <div v-if="payments.length" class="rpt-pay-list">
-              <div v-for="p in payments" :key="p.channel" class="rpt-pay-row">
-                <span>{{ p.channel }}</span>
-                <span class="mono">{{ formatMoney(p.amountCents) }}</span>
-                <span class="muted small">{{ p.shareText }}</span>
-                <div class="rpt-bar-track rpt-pay-track"><div class="rpt-bar cur" :style="{ width: payPct(p.amountCents) }"></div></div>
+          </section>
+
+          <div class="rpt-side">
+            <!-- 时段销售：sales_hourly 横条，高峰时段打标；失败/空态块内兜底 -->
+            <section class="rpt-section rpt-hours">
+              <h4>时段销售 <span v-if="peakHour" class="muted small">（高峰 {{ peakHour }}）</span></h4>
+              <div v-if="hoursLoading" class="empty">时段数据加载中…</div>
+              <div v-else-if="hours.length" class="rpt-bars rpt-bars--compact">
+                <div v-for="h in hours" :key="h.hour" class="rpt-bar-row">
+                  <span class="rpt-bar-label">{{ h.hour }}</span>
+                  <div class="rpt-bar-track">
+                    <div class="rpt-bar cur" :style="{ width: pctOf(h.cents, maxHourBar) }"></div>
+                  </div>
+                  <span class="rpt-bar-value">{{ h.amount }}</span>
+                </div>
               </div>
-            </div>
-            <div v-else class="empty">区间内无支付记录</div>
-          </div>
-          <!-- TOP5 商品 -->
-          <div class="card rpt-top">
-            <h4>销量 TOP5</h4>
-            <ol v-if="topProducts.length" class="rpt-top-list">
-              <li v-for="(t, i) in topProducts" :key="t.name">
-                <span class="rpt-top-rank">{{ i + 1 }}</span>
-                <span class="rpt-top-name">{{ t.name }}</span>
-                <span class="mono muted small">×{{ t.qty }}</span>
-                <span class="mono">{{ formatMoney(t.salesCents) }}</span>
-              </li>
-            </ol>
-            <div v-else class="empty">区间内无商品动销</div>
+              <div v-else class="empty">区间内无分时段销售</div>
+            </section>
+            <!-- 支付占比：金额 + 占比条 -->
+            <section class="rpt-section rpt-pay">
+              <h4>支付方式</h4>
+              <div v-if="payments.length" class="rpt-pay-list">
+                <div v-for="p in payments" :key="p.channel" class="rpt-pay-row">
+                  <span>{{ p.channel }}</span>
+                  <span class="mono">{{ formatMoney(p.amountCents) }}</span>
+                  <span class="muted small">{{ p.shareText }}</span>
+                  <div class="rpt-bar-track rpt-pay-track"><div class="rpt-bar cur" :style="{ width: payPct(p.amountCents) }"></div></div>
+                </div>
+              </div>
+              <div v-else class="empty">区间内无支付记录</div>
+            </section>
+            <!-- TOP5 商品 -->
+            <section class="rpt-section rpt-top">
+              <h4>销量 TOP5</h4>
+              <ol v-if="topProducts.length" class="rpt-top-list">
+                <li v-for="(t, i) in topProducts" :key="t.name">
+                  <span class="rpt-top-rank">{{ i + 1 }}</span>
+                  <span class="rpt-top-name">{{ t.name }}</span>
+                  <span class="mono muted small">×{{ t.qty }}</span>
+                  <span class="mono">{{ formatMoney(t.salesCents) }}</span>
+                </li>
+              </ol>
+              <div v-else class="empty">区间内无商品动销</div>
+            </section>
           </div>
         </div>
       </template>

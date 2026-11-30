@@ -1,10 +1,17 @@
 <script setup lang="ts">
 import TableCreateDialog from '../components/TableCreateDialog.vue'
+import TableEditDialog from '../components/TableEditDialog.vue'
 import { useAppContext } from '../composables/useAppContext'
 import { useTableAdmin } from '../composables/useTableAdmin'
+import { computed } from 'vue'
 
 const { atLeast } = useAppContext()
-const { tables, busy, showCreate, err, createBatch, remove, clear } = useTableAdmin('DINING', false, '桌台')
+const {
+  tables, busy, showCreate, err, selected, editing, allSelected,
+  toggleSelect, toggleSelectAll, createBatch, update, removeMany, clear,
+} = useTableAdmin('DINING', false, '桌台')
+
+const chosen = computed(() => tables.value.filter((t) => selected.value.has(t.table_id)))
 </script>
 
 <template>
@@ -13,18 +20,28 @@ const { tables, busy, showCreate, err, createBatch, remove, clear } = useTableAd
       <div class="page-title">
         <h2>餐饮桌台管理</h2>
       </div>
-      <button v-if="atLeast('MANAGER')" class="btn primary" @click="showCreate = true">
-        批量新增
-      </button>
+      <div class="table-actions">
+        <button
+          v-if="atLeast('MANAGER')"
+          class="btn ghost danger-text"
+          :disabled="busy || !chosen.length"
+          @click="removeMany(chosen)"
+        >批量删除{{ chosen.length ? `（${chosen.length}）` : '' }}</button>
+        <button v-if="atLeast('MANAGER')" class="btn primary" @click="showCreate = true">批量新增</button>
+      </div>
     </div>
     <p v-if="err" class="error">{{ err }}</p>
     <div class="card">
       <table class="tbl">
         <thead>
-          <tr><th>编号</th><th>名称</th><th>区域</th><th class="num-cell">座位</th><th>状态</th><th>操作</th></tr>
+          <tr>
+            <th class="check-cell"><input type="checkbox" :checked="allSelected" :disabled="!tables.length" aria-label="全选桌台" @change="toggleSelectAll" /></th>
+            <th>编号</th><th>名称</th><th>区域</th><th class="num-cell">座位</th><th>状态</th><th>操作</th>
+          </tr>
         </thead>
         <tbody>
           <tr v-for="t in tables" :key="t.table_id">
+            <td class="check-cell"><input type="checkbox" :checked="selected.has(t.table_id)" :aria-label="`选择 ${t.name}`" @change="toggleSelect(t.table_id)" /></td>
             <td class="mono">{{ t.code }}</td>
             <td>{{ t.name }}<span v-if="t.member_phone" class="muted small">（会员 {{ t.member_phone }}）</span></td>
             <td>{{ t.zone || '未分区' }}</td>
@@ -33,13 +50,14 @@ const { tables, busy, showCreate, err, createBatch, remove, clear } = useTableAd
             <td class="row-actions-cell">
               <div class="row-actions">
                 <button v-if="t.status === 'OCCUPIED'" class="btn btn-sm" :disabled="busy" @click="clear(t)">清台</button>
-                <button v-else-if="atLeast('MANAGER')" class="btn btn-sm ghost danger-text" :disabled="busy" @click="remove(t)">
-                  删除
-                </button>
+                <template v-if="atLeast('MANAGER')">
+                  <button class="btn btn-sm ghost" :disabled="busy" @click="editing = t">编辑</button>
+                  <button class="btn btn-sm ghost danger-text" :disabled="busy" @click="removeMany([t])">删除</button>
+                </template>
               </div>
             </td>
           </tr>
-          <tr v-if="!tables.length"><td colspan="6" class="empty">还没有桌台，点击「批量新增」创建</td></tr>
+          <tr v-if="!tables.length"><td colspan="7" class="empty">还没有桌台，点击「批量新增」创建</td></tr>
         </tbody>
       </table>
     </div>
@@ -48,5 +66,14 @@ const { tables, busy, showCreate, err, createBatch, remove, clear } = useTableAd
       :show-fee="false" :fee-products="[]" default-prefix="A"
       @close="showCreate = false" @create="createBatch"
     />
+    <TableEditDialog
+      :open="!!editing" :table="editing" capacity-label="座位"
+      @close="editing = null" @save="update"
+    />
   </main>
 </template>
+
+<style scoped>
+.table-actions { display: flex; gap: var(--space-2); margin-left: auto; }
+.check-cell { width: var(--space-8); text-align: center; }
+</style>
