@@ -4,7 +4,7 @@ import ReportDashboard from '../components/ReportDashboard.vue'
 import SupplyAdmin from '../components/SupplyAdmin.vue'
 import { useAppContext } from '../composables/useAppContext'
 
-defineProps<{ requestAuth?: (action: string, onApproved: () => void | Promise<void>) => void }>()
+defineProps<{ requestAuth?: (permission: string, title: string) => Promise<string> }>()
 
 const ctx = useAppContext()
 const {
