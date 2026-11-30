@@ -186,7 +186,7 @@ h2 { font-size: var(--font-lg); }
 .shell { height: 100%; display: flex; flex-direction: row; }
 /* 左侧主导航：竖向菜单，图标放大置于文字上方；顶栏收进侧栏底部账户区 */
 .sidebar {
-  width: var(--layout-side-nav-width); flex-shrink: 0;
+  width: var(--sidebar-main-width); flex-shrink: 0;
   height: 100%; display: flex; flex-direction: column;
   background: var(--chrome); color: var(--on-chrome);
   border-right: var(--border-width) solid var(--border);
@@ -208,17 +208,46 @@ h2 { font-size: var(--font-lg); }
 .nav-btn {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: var(--space-1); min-height: var(--nav-item-height);
-  padding: var(--space-2);
+  padding: var(--space-2) var(--space-0_5);
   border: none; border-radius: var(--radius-sm);
-  background: transparent; color: var(--on-chrome); opacity: 0.82;
-  font-size: var(--font-sm); cursor: pointer;
+  background: transparent; color: var(--on-chrome); opacity: 0.92;
+  font-size: var(--font-xs); cursor: pointer;
+  position: relative;
 }
+/* 图标走各个功能色 Token：linear 图标 stroke=currentColor，父级 svg 设 color 即可；
+   选中态仅文字/底变化，图标保留本色，扫一眼即能按色定位入口 */
+.nav-btn > svg { color: var(--nav-icon-color, var(--on-chrome)); }
+.nav-pos { --nav-icon-color: var(--nav-icon-pos); }
+.nav-product { --nav-icon-color: var(--nav-icon-product); }
+.nav-tables { --nav-icon-color: var(--nav-icon-tables); }
+.nav-member { --nav-icon-color: var(--nav-icon-member); }
+.nav-refund { --nav-icon-color: var(--nav-icon-refund); }
+.nav-order { --nav-icon-color: var(--nav-icon-order); }
+.nav-report { --nav-icon-color: var(--nav-icon-report); }
+.nav-settings { --nav-icon-color: var(--nav-icon-settings); }
 .nav-btn span { white-space: nowrap; }
 .nav-btn:hover { background: var(--chrome-hover); opacity: 1; }
-.nav-btn.active { background: var(--chrome-active); color: var(--on-chrome); opacity: 1; font-weight: 600; }
+.nav-btn.active { background: var(--chrome-active); opacity: 1; font-weight: 600; }
+.nav-btn.active::before {
+  content: ''; position: absolute; left: var(--space-0); top: var(--space-3); bottom: var(--space-3);
+  width: var(--p-hairline); border-radius: var(--radius-pill); background: var(--on-chrome);
+}
 .nav-btn.active:hover { background: var(--chrome-active); }
 /* 侧栏底部账户区：下拉菜单向上展开 */
 .sidebar-foot { position: relative; flex-shrink: 0; padding: var(--space-2); border-top: var(--border-width) solid var(--border-strong); }
+/* 窄侧栏账户区：用户名与角色上下排列，避免横排在 96px 栏内溢出 */
+.sidebar-foot .user-chip {
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-0_5);
+  width: 100%; text-align: center; color: var(--on-chrome);
+}
+.sidebar-foot .user-chip:hover { background: var(--chrome-hover); }
+.sidebar-foot .user-chip[aria-expanded='true'] { background: var(--chrome-active); border-color: transparent; }
+.sidebar-foot .role-tag { opacity: 0.8; }
+/* 菜单在窄栏内无法展开：从侧栏右缘弹出，宽度回到 160px */
+.sidebar-foot .user-menu {
+  left: calc(100% + var(--space-1)); right: auto; bottom: var(--space-0);
+  min-width: var(--user-menu-min-width);
+}
 .workspace { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 /* 用户区：账户下拉菜单容器，定位锚点 */
 .user { position: relative; display: flex; align-items: center; color: var(--text); flex-shrink: 0; }
@@ -235,7 +264,7 @@ h2 { font-size: var(--font-lg); }
 .user-caret.open { transform: rotate(180deg); }
 .user-menu {
   position: absolute; bottom: calc(100% + var(--space-2)); left: 0; right: 0; z-index: var(--z-overlay);
-  min-width: 160px;
+  min-width: var(--user-menu-min-width);
   background: var(--panel); color: var(--text);
   border: var(--border-width) solid var(--border-strong);
   border-radius: var(--radius-md); box-shadow: var(--shadow-float);

@@ -157,19 +157,19 @@ onUnmounted(() => {
           <span class="sidebar-store">{{ storeProfile?.store_name || '贝来' }}</span>
         </div>
         <nav class="nav" aria-label="主导航">
-          <button :class="['nav-btn', { active: view === 'pos' }]" @click="goPOS"><Icon name="wallet" :size="ICON_SIZE.xxl" /><span>收银</span></button>
+          <button :class="['nav-btn', 'nav-pos', { active: view === 'pos' }]" @click="goPOS"><Icon name="wallet" :size="ICON_SIZE.xxl" /><span>收银</span></button>
           <template v-if="atLeast('MANAGER')">
-            <button :class="['nav-btn', { active: view === 'products' || view === 'categories' }]" @click="goProducts"><Icon name="package" :size="ICON_SIZE.xxl" /><span>商品</span></button>
+            <button :class="['nav-btn', 'nav-product', { active: view === 'products' || view === 'categories' }]" @click="goProducts"><Icon name="package" :size="ICON_SIZE.xxl" /><span>商品</span></button>
             <button
               v-if="industryUi.navTables"
-              :class="['nav-btn', { active: view === 'tables' }]"
+              :class="['nav-btn', 'nav-tables', { active: view === 'tables' }]"
               @click="view = 'tables'"
             ><Icon name="clipboard" :size="ICON_SIZE.xxl" /><span>桌台</span></button>
-            <button :class="['nav-btn', { active: view === 'member' }]" @click="view = 'member'"><Icon name="heart" :size="ICON_SIZE.xxl" /><span>会员</span></button>
-            <button :class="['nav-btn', { active: view === 'refund' }]" @click="gotoRefund()"><Icon name="undo" :size="ICON_SIZE.xxl" /><span>退款</span></button>
-            <button :class="['nav-btn', { active: view === 'order' }]" @click="gotoOrderList()"><Icon name="receipt" :size="ICON_SIZE.xxl" /><span>订单</span></button>
-            <button :class="['nav-btn', { active: view === 'report' || view === 'supply' }]" @click="goReport"><Icon name="report" :size="ICON_SIZE.xxl" /><span>报表</span></button>
-            <button :class="['nav-btn', { active: view === 'settings' }]" @click="goSettings"><Icon name="settings" :size="ICON_SIZE.xxl" /><span>设置</span></button>
+            <button :class="['nav-btn', 'nav-member', { active: view === 'member' }]" @click="view = 'member'"><Icon name="heart" :size="ICON_SIZE.xxl" /><span>会员</span></button>
+            <button :class="['nav-btn', 'nav-refund', { active: view === 'refund' }]" @click="gotoRefund()"><Icon name="undo" :size="ICON_SIZE.xxl" /><span>退款</span></button>
+            <button :class="['nav-btn', 'nav-order', { active: view === 'order' }]" @click="gotoOrderList()"><Icon name="receipt" :size="ICON_SIZE.xxl" /><span>订单</span></button>
+            <button :class="['nav-btn', 'nav-report', { active: view === 'report' || view === 'supply' }]" @click="goReport"><Icon name="report" :size="ICON_SIZE.xxl" /><span>报表</span></button>
+            <button :class="['nav-btn', 'nav-settings', { active: view === 'settings' }]" @click="goSettings"><Icon name="settings" :size="ICON_SIZE.xxl" /><span>设置</span></button>
           </template>
         </nav>
         <div class="sidebar-foot">
@@ -181,7 +181,6 @@ onUnmounted(() => {
           >
             <span class="user-name">{{ currentUser }}</span>
             <span class="role-tag">{{ currentRole === 'ADMIN' ? '管理员' : currentRole === 'MANAGER' ? '店长' : '店员' }}</span>
-            <Icon name="chevron-down" :size="ICON_SIZE.sm" class="user-caret" :class="{ open: userMenuOpen }" />
           </button>
           <!-- 账户菜单：交班为收银员日常动作（接班收银员或店长二次授权），锁机/改密/退出为个人操作 -->
           <div v-if="userMenuOpen" class="user-menu" role="menu">

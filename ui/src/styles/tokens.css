@@ -350,6 +350,8 @@
   --layout-auth-width: 460px;
   /* 弹窗基础最小宽：小弹窗不再被登录卡宽度顶宽 */
   --layout-modal-min: 400px;
+  /* 账户下拉菜单最小宽：窄侧栏内展开后仍能容纳「修改密码」等菜单项 */
+  --user-menu-min-width: 168px;
   /* 弹窗宽度三档：sm=确认/短表单、md=凭据/列表、lg=批量创建/多列表单。
      从 440/560/680 收窄：单行内容弹窗在旧档位下宽高比约 3.4:1 显扁，
      新档位压到约 2.4:1 接近稳定横版比例；仍受 92vw 保护不溢出小屏 */
@@ -371,6 +373,19 @@
   /* 后台管理左栏宽：33 报表分组标题最长 7 字 + 常规菜单 4 字，200px 容纳下
      「收银员业绩报表」且给图标/文字留出呼吸；窄于它报表名会换行 */
   --layout-side-nav-width: 200px;
+  /* 主侧栏窄宽：图标 24 + 文字 2 字（26）+ 内边距，96px 容纳且留呼吸；
+     与报表后台左栏 --layout-side-nav-width 分离，避免报表分组名（最长 7 字）换行 */
+  --sidebar-main-width: 96px;
+  /* 侧栏图标功能色：青绿底上用亮一档色相，光/暗主题同源映射。
+     收银=金 / 商品=天青 / 桌台=玫瑰 / 会员=玫瑰 / 退款=危险 / 订单=青绿 / 报表=成功 / 设置=中性亮 */
+  --nav-icon-pos: var(--p-gold-300);
+  --nav-icon-product: var(--p-sky-200);
+  --nav-icon-tables: var(--p-rose-200);
+  --nav-icon-member: var(--p-warning-100);
+  --nav-icon-refund: var(--p-danger-100);
+  --nav-icon-order: var(--p-teal-100);
+  --nav-icon-report: var(--p-success-50);
+  --nav-icon-settings: var(--p-neutral-200);
   /* 表单网格单列最小宽：低于它 auto-fit 降列，保证窄屏不挤 */
   --layout-form-col-min: 220px;
   /* 统计卡最小宽：2~5 个指标同一行铺开，窄屏再降列，避免尾行单卡留白 */
