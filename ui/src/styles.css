@@ -192,13 +192,13 @@ h2 { font-size: var(--font-lg); }
   border-right: var(--border-width) solid var(--border);
 }
 .sidebar-brand {
-  display: flex; align-items: center; gap: var(--space-2);
-  height: var(--layout-topbar-height); padding: var(--space-0) var(--space-4);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--space-0_5); min-height: var(--layout-topbar-height); padding: var(--space-2) var(--space-0_5);
   border-bottom: var(--border-width) solid var(--border-strong);
-  font-weight: 600; font-size: var(--font-md); flex-shrink: 0;
+  font-weight: 600; font-size: var(--font-xs); flex-shrink: 0;
 }
 .sidebar-logo { width: var(--space-6); height: var(--space-6); object-fit: contain; }
-.sidebar-store { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar-store { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* 菜单区：单列滚动，每项图标 + 文字，触控热区充足 */
 .nav {
   display: flex; flex-direction: column; gap: var(--space-1);
@@ -228,10 +228,6 @@ h2 { font-size: var(--font-lg); }
 .nav-btn span { white-space: nowrap; }
 .nav-btn:hover { background: var(--chrome-hover); opacity: 1; }
 .nav-btn.active { background: var(--chrome-active); opacity: 1; font-weight: 600; }
-.nav-btn.active::before {
-  content: ''; position: absolute; left: var(--space-0); top: var(--space-3); bottom: var(--space-3);
-  width: var(--p-hairline); border-radius: var(--radius-pill); background: var(--on-chrome);
-}
 .nav-btn.active:hover { background: var(--chrome-active); }
 /* 侧栏底部账户区：下拉菜单向上展开 */
 .sidebar-foot { position: relative; flex-shrink: 0; padding: var(--space-2); border-top: var(--border-width) solid var(--border-strong); }
@@ -838,6 +834,12 @@ h2 { font-size: var(--font-lg); }
 .rpt-delta.none { color: var(--text-muted); background: var(--surface-subtle); }
 .rpt-cols { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
 /* 报表分区：无卡片，标题下 1px 分隔线 + 充足留白，避免"一屏全是卡片" */
+/* 数据分区：管理页表格/表单去卡片化——顶部细线分隔 + 留白，去掉边框/阴影/圆角壳。
+   替代 .card 作为数据区容器；弹层内嵌小卡（breakdown-card）仍用 .card。 */
+.data-section { padding: var(--space-5) var(--space-0) var(--space-6); border-top: var(--border-width) solid var(--border); }
+.data-section > h3 { margin: var(--space-0) var(--space-0) var(--space-4); font-size: var(--font-md); font-weight: 600; }
+/* 首块数据区去掉顶线，避免与页头重复描边 */
+.main-simple > .data-section:first-of-type { border-top: none; }
 .rpt-section { padding: var(--space-4) var(--space-2); border-top: var(--border-width) solid var(--border); }
 .rpt-section h4, .rpt-trend h4, .rpt-pay h4, .rpt-top h4, .rpt-hours h4 {
   margin: 0 0 var(--space-4); font-size: var(--font-md); font-weight: 600;

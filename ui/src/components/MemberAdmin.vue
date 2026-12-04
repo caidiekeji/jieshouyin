@@ -256,7 +256,7 @@ onMounted(() => {
         <button class="btn primary" @click="showCreate = !showCreate">新增会员</button>
       </div>
 
-      <div v-if="showCreate" class="card">
+      <div v-if="showCreate" class="data-section">
         <h3>新增会员</h3>
         <div class="form-row">
           <input v-model="mForm.phone" class="input" placeholder="手机号" />
@@ -265,7 +265,7 @@ onMounted(() => {
         </div>
       </div>
 
-      <div class="card">
+      <div class="data-section">
         <table class="tbl">
           <thead>
             <tr><th>会员</th><th>手机号</th><th>会员号</th><th class="num-cell">储值本金</th><th class="num-cell">赠送金</th><th class="num-cell">积分</th><th class="num-cell">成长值</th><th>操作</th></tr>
@@ -286,7 +286,7 @@ onMounted(() => {
         </table>
       </div>
 
-      <div v-if="rechargeMemberId != null" class="card">
+      <div v-if="rechargeMemberId != null" class="data-section">
         <h3>会员充值：{{ rechargeName }}</h3>
         <div class="form-row">
           <input v-model="principal" class="input" type="number" placeholder="实充金额（元）" />
@@ -304,7 +304,7 @@ onMounted(() => {
         <button class="btn primary" @click="showCreatePromo = !showCreatePromo">新建促销</button>
       </div>
 
-      <div v-if="showCreatePromo" class="card">
+      <div v-if="showCreatePromo" class="data-section">
         <h3>新建促销规则</h3>
         <div class="form-grid">
           <label>名称<input v-model="pForm.name" class="input" placeholder="如 可乐第二件半价" /></label>
@@ -339,7 +339,7 @@ onMounted(() => {
         <button class="btn primary" @click="addPromo">创建规则</button>
       </div>
 
-      <div class="card">
+      <div class="data-section">
         <table class="tbl">
           <thead>
             <tr><th>名称</th><th>范围</th><th>门槛</th><th>优惠</th><th class="num-cell">优先级</th><th>状态</th><th>操作</th></tr>
@@ -369,7 +369,7 @@ onMounted(() => {
 
     <!-- 优惠券 -->
     <template v-else-if="tab === 'coupon'">
-      <div class="card">
+      <div class="data-section">
         <h3>发放优惠券</h3>
         <div class="form-grid">
           <label class="field">
@@ -398,7 +398,7 @@ onMounted(() => {
         <button class="btn primary" @click="addCoupon">发券</button>
       </div>
 
-      <div class="card">
+      <div class="data-section">
         <h3>券列表</h3>
         <table class="tbl">
           <thead>

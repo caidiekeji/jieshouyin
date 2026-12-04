@@ -342,7 +342,7 @@ onMounted(reload)
     <p v-if="okMsg" class="ok-msg">{{ okMsg }}</p>
 
     <!-- 新增/编辑共用同一张完整表单；计时行业（棋牌/养生）显示按时间计费的精简表单 -->
-    <div v-if="showCreate" class="card">
+    <div v-if="showCreate" class="data-section">
       <h3>{{ editSku != null ? `编辑商品 · ${editingProduct?.name ?? ''}` : '新增商品' }}</h3>
       <!-- 计时行业：项目按时间计费，不计库存、无条码 -->
       <template v-if="timedIndustry">
@@ -406,7 +406,7 @@ onMounted(reload)
       />
     </div>
 
-    <div class="card">
+    <div class="data-section">
       <table class="tbl">
         <thead>
           <tr>
@@ -454,7 +454,7 @@ onMounted(reload)
       </table>
     </div>
 
-    <div v-if="imageSku != null" class="card">
+    <div v-if="imageSku != null" class="data-section">
       <h3>商品图片（SKU {{ imageSku }}）</h3>
       <div class="form-grid">
         <label>上传本地图片<input class="input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" @change="uploadImage" /></label>
@@ -466,7 +466,7 @@ onMounted(reload)
       </div>
     </div>
 
-    <div v-if="adjustSku != null" class="card">
+    <div v-if="adjustSku != null" class="data-section">
       <h3>库存调整（SKU {{ adjustSku }}）</h3>
       <div class="form-row">
         <input v-model="adjustQty" class="input" type="number" placeholder="变化数量（正数盘盈，负数盘亏），如 5 或 -3" />
