@@ -193,22 +193,29 @@ h2 { font-size: var(--font-lg); }
 }
 /* 菜单区：单列滚动，每项图标在上、两字横排在下，触控热区充足 */
 .nav {
-  display: flex; flex-direction: column; gap: var(--space-1);
+  display: flex; flex-direction: column; gap: var(--space-2);
   flex: 1; min-height: 0; overflow-y: auto;
-  padding: var(--space-3) var(--space-1);
+  padding: var(--space-4) var(--space-1);
 }
 .nav-btn {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: var(--space-1); min-height: var(--nav-item-height);
-  padding: var(--space-2) var(--space-0);
-  border: none; border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-0);
+  border: none; border-radius: var(--space-0);
   background: transparent; color: var(--on-chrome); opacity: 0.92;
   font-size: var(--font-xs); cursor: pointer;
   position: relative;
 }
-/* 图标走各个功能色 Token：linear 图标 stroke=currentColor，父级 svg 设 color 即可；
-   选中态仅文字/底变化，图标保留本色，扫一眼即能按色定位入口 */
-.nav-btn > svg { color: var(--nav-icon-color, var(--on-chrome)); }
+/* 图标走各个功能色 Token：linear 图标 stroke=currentColor，父级 svg 设 color 即可。
+   图标自带 40px 圆形底位：选中/悬停只圆形高亮，不做整块长方形底色；
+   文字只加粗，不再出现矩形选中块。 */
+.nav-btn > svg {
+  box-sizing: content-box;
+  padding: var(--space-2);
+  border-radius: var(--radius-circle);
+  color: var(--nav-icon-color, var(--on-chrome));
+  transition: background var(--duration-fast) var(--ease-out);
+}
 .nav-pos { --nav-icon-color: var(--nav-icon-pos); }
 .nav-product { --nav-icon-color: var(--nav-icon-product); }
 .nav-tables { --nav-icon-color: var(--nav-icon-tables); }
@@ -219,9 +226,11 @@ h2 { font-size: var(--font-lg); }
 .nav-settings { --nav-icon-color: var(--nav-icon-settings); }
 /* 两字标签强制横排：窄栏下不允许浏览器把中文拆成逐字竖排 */
 .nav-btn span { white-space: nowrap; writing-mode: horizontal-tb; }
-.nav-btn:hover { background: var(--chrome-hover); opacity: 1; }
-.nav-btn.active { background: var(--chrome-active); opacity: 1; font-weight: 600; }
-.nav-btn.active:hover { background: var(--chrome-active); }
+.nav-btn:hover { opacity: 1; }
+.nav-btn:hover > svg { background: var(--chrome-hover); }
+.nav-btn.active { opacity: 1; font-weight: 600; color: var(--on-chrome); }
+.nav-btn.active > svg { background: var(--chrome-active); }
+.nav-btn.active:hover > svg { background: var(--chrome-active); }
 /* 侧栏底部账户区：只保留圆形头像图标，用户名/角色移入 title 提示与菜单，不再竖排占栏 */
 .sidebar-foot { position: relative; flex-shrink: 0; padding: var(--space-2) var(--space-0); border-top: var(--border-width) solid var(--border-strong); }
 .sidebar-foot .user-chip.sidebar-account {
