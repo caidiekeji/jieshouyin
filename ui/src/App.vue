@@ -152,10 +152,6 @@ onUnmounted(() => {
     <div v-else class="shell">
       <!-- 左侧主导航：图标放大到 lg，文字在图标下方；采购盘点并入报表页，不再占据主菜单 -->
       <aside class="sidebar">
-        <div class="sidebar-brand">
-          <img src="/logo.png" alt="" class="sidebar-logo" />
-          <span class="sidebar-store">{{ storeProfile?.store_name || '贝来' }}</span>
-        </div>
         <nav class="nav" aria-label="主导航">
           <button :class="['nav-btn', 'nav-pos', { active: view === 'pos' }]" @click="goPOS"><Icon name="wallet" :size="ICON_SIZE.xxl" /><span>收银</span></button>
           <template v-if="atLeast('MANAGER')">
@@ -174,13 +170,14 @@ onUnmounted(() => {
         </nav>
         <div class="sidebar-foot">
           <button
-            class="user-chip"
+            class="user-chip sidebar-account"
             :aria-expanded="userMenuOpen"
             aria-haspopup="menu"
+            :title="`${currentUser} · ${currentRole === 'ADMIN' ? '管理员' : currentRole === 'MANAGER' ? '店长' : '店员'}`"
             @click.stop="userMenuOpen = !userMenuOpen"
           >
-            <span class="user-name">{{ currentUser }}</span>
-            <span class="role-tag">{{ currentRole === 'ADMIN' ? '管理员' : currentRole === 'MANAGER' ? '店长' : '店员' }}</span>
+            <Icon name="user" :size="ICON_SIZE.xl" class="sidebar-account-icon" />
+            <span class="sr-only">{{ currentUser }} · {{ currentRole === 'ADMIN' ? '管理员' : currentRole === 'MANAGER' ? '店长' : '店员' }}</span>
           </button>
           <!-- 账户菜单：交班为收银员日常动作（接班收银员或店长二次授权），锁机/改密/退出为个人操作 -->
           <div v-if="userMenuOpen" class="user-menu" role="menu">

@@ -100,31 +100,36 @@ function openOrderMetric() {
 
           <!-- 报表查询：统一骨架 = 日期条 + 指标卡 + 表格 -->
           <template v-else-if="!reportTool">
-            <div class="toolbar report-toolbar">
-              <DateRangePicker />
-              <button class="btn primary" :disabled="reportLoading" @click="refreshReportView">
-                {{ reportLoading ? '查询中…' : '查询' }}
-              </button>
-              <button class="btn" :disabled="!activeReport || exporting" @click="exportActiveReport">
-                <span v-if="exporting" class="btn-spinner" aria-label="导出中"></span>
-                {{ exporting ? '导出中…' : '导出CSV' }}
-              </button>
+            <!-- 查询区：标题/口径在左，日期与动作在右；去掉卡片壳，靠细线分层 -->
+            <div class="report-query-bar">
+              <div class="report-query-head">
+                <h3>{{ activeReport?.title || '报表查询' }}</h3>
+                <p v-if="activeReport?.description" class="muted small">{{ activeReport.description }}</p>
+              </div>
+              <div class="report-query-actions">
+                <DateRangePicker />
+                <button class="btn primary" :disabled="reportLoading" @click="refreshReportView">
+                  {{ reportLoading ? '查询中…' : '查询' }}
+                </button>
+                <button class="btn" :disabled="!activeReport || exporting" @click="exportActiveReport">
+                  <span v-if="exporting" class="btn-spinner" aria-label="导出中"></span>
+                  {{ exporting ? '导出中…' : '导出CSV' }}
+                </button>
+              </div>
             </div>
             <template v-if="activeReport">
-              <div class="report-head">
-                <h3>{{ activeReport.title }}</h3>
-              </div>
               <!-- 利润报表：房租/水电/人工按天均摊已参与核算，费用值与口径在此明示 -->
-              <div v-if="activeReportId === 'profit'" class="card rpt-expense">
+              <div v-if="activeReportId === 'profit'" class="rpt-note">
                 <p class="rpt-expense-text">{{ activeReport.description }}</p>
                 <button v-if="atLeast('ADMIN')" class="btn btn-sm" @click="goExpenseConfig">调整月度费用</button>
                 <p v-else class="muted small">月度费用由管理员在「设置 → 系统配置」维护</p>
               </div>
-              <div v-if="activeReport.metrics.length" class="stats">
+              <!-- 指标条：与经营总览共用一套数据表样式，无卡片、列间细线 -->
+              <div v-if="activeReport.metrics.length" class="rpt-kpis">
                 <div
                   v-for="(mt, i) in activeReport.metrics"
                   :key="i"
-                  class="stat"
+                  class="rpt-kpi"
                   :class="{ 'stat-link': isOrderCountMetric(mt) }"
                   :role="isOrderCountMetric(mt) ? 'button' : undefined"
                   :tabindex="isOrderCountMetric(mt) ? 0 : undefined"
@@ -132,7 +137,7 @@ function openOrderMetric() {
                   @keydown.enter="isOrderCountMetric(mt) && openOrderMetric()"
                   @keydown.space.prevent="isOrderCountMetric(mt) && openOrderMetric()"
                 >
-                  <span>{{ mt.label }}</span><strong>{{ mt.value }}</strong>
+                  <span class="rpt-kpi-label">{{ mt.label }}</span><strong class="rpt-kpi-value">{{ mt.value }}</strong>
                 </div>
               </div>
               <div class="report-table-wrap">
@@ -159,14 +164,14 @@ function openOrderMetric() {
             </template>
             <div v-else class="empty">请选择左侧报表</div>
           </template>
-          <!-- 工具：班次管理（分节卡片 + 限宽字段，避免输入框被通栏拉宽） -->
+          <!-- 工具：班次管理（细线分节 + 限宽字段，避免输入框被通栏拉宽） -->
           <template v-else-if="reportTool === 'shift'">
             <div class="report-head">
               <h3>班次管理 <span v-if="currentShiftId" class="badge">当前班次 #{{ currentShiftId }}</span></h3>
             </div>
 
-            <!-- 开班 -->
-            <div class="card shift-card">
+            <!-- 开班：分节由细线承担，不再套卡片 -->
+            <section class="data-section shift-card">
               <h4>开班</h4>
               <div class="shift-fields">
                 <label class="field-label">备用金（元）
@@ -174,10 +179,10 @@ function openOrderMetric() {
                 </label>
                 <button class="btn" @click="doOpenShift">开班</button>
               </div>
-            </div>
+            </section>
 
             <!-- 关班 -->
-            <div class="card shift-card">
+            <section class="data-section shift-card">
               <h4>关班</h4>
               <div class="shift-fields">
                 <label class="field-label">实收现金（元）
@@ -188,10 +193,10 @@ function openOrderMetric() {
                 </label>
                 <button class="btn" @click="doCloseShift">关班（需授权）</button>
               </div>
-            </div>
+            </section>
 
             <!-- 汇总查询 -->
-            <div class="card shift-card">
+            <section class="data-section shift-card">
               <h4>交班汇总</h4>
               <div class="shift-fields">
                 <label class="field-label">班次 ID
@@ -212,17 +217,23 @@ function openOrderMetric() {
                 </tbody>
               </table>
               <div v-else class="empty">输入班次 ID 查询交班汇总</div>
-            </div>
+            </section>
           </template>
           <!-- 工具：订单作废 / 退货 -->
           <template v-else>
-            <div class="report-head">
-              <h3>订单作废 / 退货</h3>
+            <div class="report-query-bar">
+              <div class="report-query-head">
+                <h3>订单作废 / 退货</h3>
+                <p class="muted small">先查询订单明细，再逐项录入退货数量</p>
+              </div>
+              <div class="report-query-actions">
+                <label class="field-label">订单号
+                  <input v-model="opOrderNo" class="input" placeholder="输入订单号" />
+                </label>
+                <button class="btn primary" @click="loadOrderItems">查询明细</button>
+              </div>
             </div>
-            <div class="toolbar">
-              <input v-model="opOrderNo" class="input" placeholder="输入订单号" />
-              <button class="btn" @click="loadOrderItems">查询明细</button>
-            </div>
+            <section class="data-section">
             <table v-if="opItems.length" class="tbl">
               <thead><tr><th>商品</th><th class="num-cell">数量</th><th class="num-cell">已退</th><th class="num-cell">单价</th><th class="num-cell">本次退货数</th></tr></thead>
               <tbody>
@@ -239,6 +250,7 @@ function openOrderMetric() {
               <button class="btn" @click="doVoid">作废订单</button>
               <button class="btn primary" @click="doRefund">退货退款</button>
             </div>
+            </section>
           </template>
         </section>
       </main>
