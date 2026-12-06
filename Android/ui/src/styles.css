@@ -357,15 +357,19 @@ h2 { font-size: var(--font-lg); }
 /* 卡片本体：article/button 通用；内部排版差异留在各看板 scoped */
 .scene-card {
   display: block; width: 100%; text-align: left;
+  min-height: var(--scene-card-min-height);
   border: var(--border-width) solid var(--scene-card-line);
   border-radius: var(--radius-sm);
   background: var(--scene-card);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
   cursor: pointer;
   font: inherit; color: inherit;
   transition: border-color var(--duration-fast) var(--ease-out),
               background var(--duration-fast) var(--ease-out);
 }
+/* 桌台/包间卡片（article）：桌号与分区在上、状态与件数沉底；触屏热区已由独立覆盖层保证 */
+article.scene-card { display: flex; flex-direction: column; gap: var(--space-1); }
+article.scene-card > .scene-foot { margin-top: auto; }
 .scene-card:hover { background: var(--scene-card-hover); }
 .scene-card:focus-visible { outline: 2px solid var(--scene-card-active-line); outline-offset: 2px; }
 .scene-card.active {
@@ -1763,12 +1767,14 @@ input, textarea, select {
 }
 .dtp-trigger { min-height: var(--control-height-form); }
 .dtp-trigger:hover { border-color: var(--brand); }
+/* 与桌面端同源：视口居中固定浮层，避免单月面板被报表区 overflow 裁切；
+   横屏矮屏的 transform/max-height 覆盖保持其专用兜底。 */
 .dtp-panel {
-  position: absolute; top: calc(100% + var(--space-2)); left: 0; z-index: var(--z-popover);
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  z-index: var(--z-popover);
   display: flex; flex-direction: column; gap: var(--space-3);
   width: min(94vw, var(--dtp-panel-max));
-  max-width: calc(100vw - var(--space-8));
-  max-height: calc(100vh - var(--space-12));
+  max-height: calc(100vh - var(--space-8));
   overflow-y: auto;
   padding: var(--space-3);
   background: var(--panel); color: var(--text);

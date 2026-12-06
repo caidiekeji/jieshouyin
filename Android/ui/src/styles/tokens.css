@@ -382,6 +382,8 @@
   /* 日期区间面板：单月触屏版仍沿用触控热区，面板宽度不超过视口 */
   --dtp-panel-max: 560px;
   --dtp-month-min: 240px;
+  /* 场景桌台卡片最小高度：桌面端同源；Android 保持触屏卡片密度由覆盖层决定 */
+  --scene-card-min-height: 88px;
 
   --control-input-sm-width: 80px;
   /* 中等宽度输入（金额/编号等短字段）：独立行内字段，不随容器拉伸 */

@@ -322,15 +322,19 @@ h2 { font-size: var(--font-lg); }
 /* 卡片本体：article/button 通用；内部排版差异留在各看板 scoped */
 .scene-card {
   display: block; width: 100%; text-align: left;
+  min-height: var(--scene-card-min-height);
   border: var(--border-width) solid var(--scene-card-line);
   border-radius: var(--radius-sm);
   background: var(--scene-card);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
   cursor: pointer;
   font: inherit; color: inherit;
   transition: border-color var(--duration-fast) var(--ease-out),
               background var(--duration-fast) var(--ease-out);
 }
+/* 桌台/包间卡片（article）：桌号与分区在上、状态与件数沉底，撑开最小高度后不显空 */
+article.scene-card { display: flex; flex-direction: column; gap: var(--space-1); }
+article.scene-card > .scene-foot { margin-top: auto; }
 .scene-card:hover { background: var(--scene-card-hover); }
 .scene-card:focus-visible { outline: 2px solid var(--scene-card-active-line); outline-offset: 2px; }
 .scene-card.active {
@@ -780,12 +784,15 @@ h2 { font-size: var(--font-lg); }
 }
 .dtp-trigger { min-height: var(--control-height-form); }
 .dtp-trigger:hover { border-color: var(--brand); }
+/* 日期面板：改为视口居中固定浮层。此前按触发按钮 absolute 锚定 + 560px 宽，
+   在窄窗口/报表区 overflow 容器里右半（含应用按钮）会被裁掉；fixed 居中后
+   两个月网格始终完整可见，且不受祖先溢出裁切影响。 */
 .dtp-panel {
-  position: absolute; top: calc(100% + var(--space-2)); left: 0; z-index: var(--z-popover);
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  z-index: var(--z-popover);
   display: flex; flex-direction: column; gap: var(--space-3);
-  width: min(92vw, var(--dtp-panel-max));
-  max-width: calc(100vw - var(--space-8));
-  max-height: calc(100vh - var(--space-12));
+  width: min(94vw, var(--dtp-panel-max));
+  max-height: calc(100vh - var(--space-8));
   overflow-y: auto;
   padding: var(--space-3);
   background: var(--panel); color: var(--text);
@@ -793,8 +800,6 @@ h2 { font-size: var(--font-lg); }
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-float);
 }
-/* 查询区右侧的日期面板改为右锚定，避免贴着视口右缘展开被裁切 */
-.report-query-actions .dtp-panel { left: auto; right: var(--space-0); }
 .dtp-presets { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .dtp-chip {
   padding: var(--space-1) var(--space-3);
