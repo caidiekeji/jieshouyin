@@ -21,7 +21,7 @@ const {
 
     <!-- 行业选择与门店设置（首次启动第 3 步） -->
     <div v-else-if="view === 'industry'" class="center-screen">
-      <div class="card auth-card industry-card">
+      <div class="auth-card industry-card">
         <SetupSteps v-if="onboarding" :step="authStep" />
         <div class="brand">
           <img src="/logo.png" class="auth-logo" alt="贝来" />
@@ -55,7 +55,7 @@ const {
 
     <!-- 激活（首次启动第 4 步）：一个激活码输入框 + 试用入口 -->
     <div v-else-if="view === 'activate'" class="center-screen">
-      <div class="card auth-card">
+      <div class="auth-card">
         <SetupSteps v-if="onboarding" :step="authStep" />
         <div class="brand">
           <img src="/logo.png" class="auth-logo" alt="贝来" />
@@ -91,7 +91,7 @@ const {
 
     <!-- 登录：首次显示「设置管理员账号」，建号后回到登录页 -->
     <div v-else-if="view === 'login'" class="center-screen">
-      <div class="card auth-card">
+      <div class="auth-card">
         <SetupSteps v-if="onboarding" :step="authStep" />
         <div class="auth-brand">
           <img src="/logo.png" class="auth-logo" alt="贝来" />

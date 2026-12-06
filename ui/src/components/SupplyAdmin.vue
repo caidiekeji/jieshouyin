@@ -585,7 +585,7 @@ onMounted(() => {
             </tr>
           </tbody>
         </table>
-        <div v-if="breakdownSku !== null && breakdown" class="card breakdown-card">
+        <div v-if="breakdownSku !== null && breakdown" class="data-section breakdown-card">
           <h4>账面构成 · SKU {{ breakdownSku }}</h4>
           <p class="muted small">期初 {{ breakdown.opening }} ＋ 入库 {{ breakdown.purchase_in }} − 出库 {{ Math.abs(breakdown.outbound) }} − 已确认报损 {{ Math.abs(breakdown.confirmed_loss) }} ± 调整 {{ breakdown.adjustment }} − 待处理报损 {{ breakdown.pending_loss }} ＝ <strong>{{ breakdown.book_qty }}</strong></p>
           <button class="btn btn-sm ghost" @click="breakdownSku = null">收起</button>

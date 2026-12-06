@@ -64,7 +64,7 @@ watch(configGroupTabs, (tabs) => {
         <div class="settings-content admin-main">
           <!-- 概览：门店信息 + 授权状态 -->
           <template v-if="settingsTab === 'overview'">
-            <div class="card wide">
+            <div class="data-section">
               <h3>门店信息</h3>
               <div class="form-grid">
                 <label>店名
@@ -81,7 +81,7 @@ watch(configGroupTabs, (tabs) => {
                 <button class="btn" @click="confirmIndustry">应用行业分类</button>
               </div>
             </div>
-            <div class="card wide">
+            <div class="data-section">
               <h3>授权状态</h3>
               <div class="license-info">
                 <dl class="license-facts">
@@ -122,7 +122,7 @@ watch(configGroupTabs, (tabs) => {
           </template>
 
           <!-- 外观 -->
-          <div v-else-if="settingsTab === 'appearance'" class="card wide">
+          <div v-else-if="settingsTab === 'appearance'" class="data-section">
             <h3>外观主题</h3>
             <div class="theme-row">
               <button :class="['btn', { primary: theme === 'light' }]" @click="applyTheme('light')">浅色</button>
@@ -131,7 +131,7 @@ watch(configGroupTabs, (tabs) => {
           </div>
 
           <!-- 员工管理 -->
-          <div v-else-if="settingsTab === 'staff'" class="card wide staff-panel">
+          <div v-else-if="settingsTab === 'staff'" class="data-section staff-panel">
             <h3>员工管理</h3>
             <table class="tbl">
               <thead><tr><th>用户名</th><th>角色</th><th>状态</th><th>操作</th></tr></thead>
@@ -172,7 +172,7 @@ watch(configGroupTabs, (tabs) => {
               v-for="g in systemConfigGroups"
               v-show="activeConfigGroup === g.title"
               :key="g.title"
-              class="card wide"
+              class="data-section"
             >
               <h3>{{ g.title }}</h3>
               <div v-for="c in g.items" :key="c.config_key" class="config-row config-row-stacked">
@@ -214,7 +214,7 @@ watch(configGroupTabs, (tabs) => {
                 >保存本组修改{{ configGroupChanged(g.title) ? `（${configGroupChanged(g.title)} 项）` : '' }}</button>
               </div>
             </div>
-            <div v-show="activeConfigGroup === '安全'" class="card wide">
+            <div v-show="activeConfigGroup === '安全'" class="data-section">
               <h3>安全</h3>
               <div class="config-row config-row-stacked">
                 <div class="config-label">
@@ -235,7 +235,7 @@ watch(configGroupTabs, (tabs) => {
           </template>
 
           <!-- 支付设置 -->
-          <div v-else-if="settingsTab === 'payment'" class="card wide">
+          <div v-else-if="settingsTab === 'payment'" class="data-section">
             <h3>支付设置</h3>
             <div class="search-row">
               <span class="config-key">网关模式</span>
@@ -254,7 +254,7 @@ watch(configGroupTabs, (tabs) => {
           </div>
 
           <!-- 积分配置 -->
-          <div v-else-if="settingsTab === 'points'" class="card wide">
+          <div v-else-if="settingsTab === 'points'" class="data-section">
             <h3>积分配置</h3>
             <div v-for="c in pointsConfigs" :key="c.config_key" class="config-row config-row-stacked">
               <div class="config-label">
@@ -287,7 +287,7 @@ watch(configGroupTabs, (tabs) => {
           </div>
 
           <!-- 渠道对账 -->
-          <div v-else-if="settingsTab === 'recon'" class="card wide">
+          <div v-else-if="settingsTab === 'recon'" class="data-section">
             <h3>渠道账单对账</h3>
             <div class="search-row">
               <input v-model="reconDate" class="input" type="date" />
@@ -322,7 +322,7 @@ watch(configGroupTabs, (tabs) => {
 
           <!-- 打印机（页面级布局）：连接（含测试页/份数）→ 小票（编辑+预览并排，窄屏回退上下）→ 厨打路由（仅餐饮）→ 重试队列 -->
           <template v-else-if="settingsTab === 'print'">
-            <div class="card wide">
+            <div class="data-section">
               <h3>打印机连接</h3>
               <div class="form-grid">
                 <label>打印机 IP / 主机名
@@ -352,7 +352,7 @@ watch(configGroupTabs, (tabs) => {
               </div>
             </div>
 
-            <div class="card wide">
+            <div class="data-section">
               <h3>小票设置</h3>
               <div class="receipt-editor-grid">
                 <div class="receipt-editor-col">
@@ -390,7 +390,7 @@ watch(configGroupTabs, (tabs) => {
               <p v-else class="muted small print-route-note">厨打档口路由仅餐饮行业可用；本行业小票统一从主打印机输出。</p>
             </div>
 
-            <div class="card wide">
+            <div class="data-section">
               <h3>打印重试队列</h3>
               <div v-if="printQueue.length" class="print-queue">
                 <div v-for="no in printQueue" :key="no" class="print-queue-row">
@@ -404,7 +404,7 @@ watch(configGroupTabs, (tabs) => {
 
           <!-- 技师管理：仅养生行业（排班/在岗管理，从收银首屏移入设置中心） -->
           <template v-else-if="settingsTab === 'technicians'">
-            <div class="card wide">
+            <div class="data-section">
               <h3>技师排班与在岗</h3>
               <TechnicianPanel :can-manage="atLeast('MANAGER')" @changed="loadTechnicians" />
             </div>

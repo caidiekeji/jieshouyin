@@ -101,7 +101,7 @@ async function generateVariants() {
 </script>
 
 <template>
-  <div class="card industry-attrs">
+  <div class="data-section industry-attrs">
     <strong>行业属性 · 当前商品</strong>
 
     <template v-if="isApparel">

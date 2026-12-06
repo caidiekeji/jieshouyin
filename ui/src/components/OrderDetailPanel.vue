@@ -125,15 +125,26 @@ function fmtTime(s: string): string {
     <p v-if="okMsg" class="ok-msg">{{ okMsg }}</p>
 
     <!-- 列表模式：日期 + 关键词检索，行点击进详情 -->
-    <div v-if="!isDetail" class="card wide">
-      <div class="toolbar">
-        <input v-model="listDate" class="input" type="date" aria-label="订单日期" @change="loadList" />
-        <input v-model="listKeyword" class="input" placeholder="订单号" aria-label="订单号" @keyup.enter="loadList" />
-        <button class="btn" :disabled="listLoading" @click="loadList">
-          <span v-if="listLoading" class="btn-spinner" aria-label="查询中"></span>
-          {{ listLoading ? '查询中…' : '查询' }}
-        </button>
+    <section v-if="!isDetail" class="data-section">
+      <div class="report-query-bar">
+        <div class="report-query-head">
+          <h3>订单列表</h3>
+          <p class="muted small">按日期或订单号筛选，点击行查看详情</p>
+        </div>
+        <div class="report-query-actions">
+          <label class="field-label">订单日期
+            <input v-model="listDate" class="input" type="date" aria-label="订单日期" @change="loadList" />
+          </label>
+          <label class="field-label">订单号
+            <input v-model="listKeyword" class="input" placeholder="订单号" aria-label="订单号" @keyup.enter="loadList" />
+          </label>
+          <button class="btn primary" :disabled="listLoading" @click="loadList">
+            <span v-if="listLoading" class="btn-spinner" aria-label="查询中"></span>
+            {{ listLoading ? '查询中…' : '查询' }}
+          </button>
+        </div>
       </div>
+      <div class="report-table-wrap">
       <table class="tbl">
         <thead>
           <tr><th>订单号</th><th>时间</th><th class="num-cell">件数</th><th class="num-cell">实付</th><th class="num-cell">已退</th><th>状态</th><th>操作</th></tr>
@@ -152,23 +163,32 @@ function fmtTime(s: string): string {
         </tbody>
       </table>
       <p v-if="listRows.length === ORDER_LIST_LIMIT" class="muted small">已显示最近 {{ ORDER_LIST_LIMIT }} 条，更早的订单请缩小日期范围</p>
-    </div>
+      </div>
+    </section>
 
     <template v-else>
-    <div class="card wide">
-      <div class="toolbar">
-        <input
-          v-model="query"
-          class="input"
-          placeholder="输入订单号查询"
-          aria-label="订单号"
-          @keyup.enter="search"
-        />
-        <button class="btn" @click="search">查询</button>
+    <section class="data-section">
+      <div class="report-query-bar">
+        <div class="report-query-head">
+          <h3>订单详情</h3>
+          <p class="muted small">输入订单号查看商品明细、支付流水与退货记录</p>
+        </div>
+        <div class="report-query-actions">
+          <label class="field-label">订单号
+            <input
+              v-model="query"
+              class="input"
+              placeholder="输入订单号查询"
+              aria-label="订单号"
+              @keyup.enter="search"
+            />
+          </label>
+          <button class="btn primary" @click="search">查询</button>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <div v-if="detail" class="card wide">
+    <div v-if="detail" class="data-section">
       <h3>
         {{ detail.header.order_no }}
         <span class="badge">{{ ORDER_STATUS_LABEL[detail.header.status] ?? detail.header.status }}</span>
@@ -188,7 +208,7 @@ function fmtTime(s: string): string {
       </div>
     </div>
 
-    <div v-if="detail" class="card wide">
+    <div v-if="detail" class="data-section">
       <h3>商品明细</h3>
       <table class="tbl">
         <thead>
@@ -208,7 +228,7 @@ function fmtTime(s: string): string {
       </table>
     </div>
 
-    <div v-if="detail?.payments.length" class="card wide">
+    <div v-if="detail?.payments.length" class="data-section">
       <h3>支付流水</h3>
       <table class="tbl">
         <thead>
@@ -228,7 +248,7 @@ function fmtTime(s: string): string {
       </table>
     </div>
 
-    <div v-if="detail?.promos.length" class="card wide">
+    <div v-if="detail?.promos.length" class="data-section">
       <h3>优惠明细</h3>
       <table class="tbl">
         <thead><tr><th>规则编号</th><th class="num-cell">优惠金额</th><th>说明</th></tr></thead>
@@ -242,7 +262,7 @@ function fmtTime(s: string): string {
       </table>
     </div>
 
-    <div v-if="detail?.refunds.length" class="card wide">
+    <div v-if="detail?.refunds.length" class="data-section">
       <h3>退货记录</h3>
       <table class="tbl">
         <thead><tr><th>退货单</th><th>退款单号</th><th class="num-cell">金额</th><th>状态</th><th>时间</th></tr></thead>

@@ -256,7 +256,7 @@ onMounted(() => {
         <button class="btn primary" @click="showCreate = !showCreate">新增会员</button>
       </div>
 
-      <div v-if="showCreate" class="card">
+      <div v-if="showCreate" class="data-section">
         <h3>新增会员</h3>
         <div class="form-row">
           <input v-model="mForm.phone" class="input" placeholder="手机号" />
@@ -282,7 +282,7 @@ onMounted(() => {
         <div v-if="!members.length" class="empty">暂无会员，可先在前台收银时识别或到设置页新增</div>
       </div>
 
-      <div v-if="rechargeMemberId != null" class="card">
+      <div v-if="rechargeMemberId != null" class="data-section">
         <h3>会员充值：{{ rechargeName }}</h3>
         <div class="form-row">
           <input v-model="principal" class="input" type="number" placeholder="实充金额（元）" />
@@ -300,7 +300,7 @@ onMounted(() => {
         <button class="btn primary" @click="showCreatePromo = !showCreatePromo">新建促销</button>
       </div>
 
-      <div v-if="showCreatePromo" class="card">
+      <div v-if="showCreatePromo" class="data-section">
         <h3>新建促销规则</h3>
         <div class="form-grid">
           <label>名称<input v-model="pForm.name" class="input" placeholder="如 可乐第二件半价" /></label>
@@ -363,7 +363,7 @@ onMounted(() => {
 
     <!-- 优惠券 -->
     <template v-else-if="tab === 'coupon'">
-      <div class="card">
+      <div class="data-section">
         <h3>发放优惠券</h3>
         <div class="form-grid">
           <label class="field">
@@ -392,7 +392,7 @@ onMounted(() => {
         <button class="btn primary" @click="addCoupon">发券</button>
       </div>
 
-      <div class="card">
+      <div class="data-section">
         <h3>券列表</h3>
         <!-- 触屏卡片化：券卡只读展示，无行内操作 -->
         <div class="tcard-list">

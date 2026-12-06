@@ -120,7 +120,7 @@ onMounted(reload)
 
 <template>
   <div class="page-body">
-    <div class="card wide cat-board">
+    <div class="data-section cat-board">
       <div class="cat-head">
         <h3>分类结构</h3>
         <button class="btn primary" @click="startCreate(null)">

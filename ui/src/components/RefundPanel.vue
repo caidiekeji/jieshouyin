@@ -149,16 +149,26 @@ onMounted(async () => {
     <p v-if="err" class="error" role="alert">{{ err }}</p>
     <p v-if="okMsg" class="ok-msg">{{ okMsg }}</p>
 
-    <div class="card wide">
-      <h3>检索订单</h3>
-      <div class="toolbar">
-        <input v-model="date" class="input" type="date" aria-label="订单日期" />
-        <input v-model="keyword" class="input" placeholder="订单号" aria-label="订单号" @keyup.enter="loadOrders" />
-        <button class="btn" :disabled="loading" @click="loadOrders">
-          <span v-if="loading" class="btn-spinner" aria-label="查询中"></span>
-          {{ loading ? '查询中…' : '查询' }}
-        </button>
+    <section class="data-section">
+      <div class="report-query-bar">
+        <div class="report-query-head">
+          <h3>检索订单</h3>
+          <p class="muted small">按日期或订单号定位订单，选中后录入退货明细</p>
+        </div>
+        <div class="report-query-actions">
+          <label class="field-label">订单日期
+            <input v-model="date" class="input" type="date" aria-label="订单日期" />
+          </label>
+          <label class="field-label">订单号
+            <input v-model="keyword" class="input" placeholder="订单号" aria-label="订单号" @keyup.enter="loadOrders" />
+          </label>
+          <button class="btn primary" :disabled="loading" @click="loadOrders">
+            <span v-if="loading" class="btn-spinner" aria-label="查询中"></span>
+            {{ loading ? '查询中…' : '查询' }}
+          </button>
+        </div>
       </div>
+      <div class="report-table-wrap">
       <table class="tbl">
         <thead>
           <tr><th>订单号</th><th>时间</th><th>桌台</th><th class="num-cell">件数</th><th class="num-cell">实付</th><th class="num-cell">已退</th><th>状态</th><th>操作</th></tr>
@@ -180,9 +190,10 @@ onMounted(async () => {
           <tr v-if="!orders.length"><td colspan="8" class="empty">没有符合条件的订单，试试调整日期或订单号</td></tr>
         </tbody>
       </table>
-    </div>
+      </div>
+    </section>
 
-    <div v-if="detail" class="card wide">
+    <section v-if="detail" class="data-section">
       <h3>
         退货明细 · {{ detail.header.order_no }}
         <span class="badge" :class="detail.header.status === 'COMPLETED' || detail.header.status === 'PARTIAL_REFUND' ? 'badge-ok' : 'badge-off'">
@@ -221,14 +232,16 @@ onMounted(async () => {
         <span>应退金额</span>
         <strong>¥{{ formatMoney(refundAmount) }}</strong>
       </div>
-      <button
-        class="btn primary"
-        :disabled="submitting || refundAmount <= 0 || !(detail.header.status === 'COMPLETED' || detail.header.status === 'PARTIAL_REFUND')"
-        @click="submitRefund"
-      >
-        <span v-if="submitting" class="btn-spinner" aria-label="退款处理中"></span>
-        {{ submitting ? '退款处理中…' : '确认退款（需授权）' }}
-      </button>
-    </div>
+      <div class="form-actions">
+        <button
+          class="btn primary"
+          :disabled="submitting || refundAmount <= 0 || !(detail.header.status === 'COMPLETED' || detail.header.status === 'PARTIAL_REFUND')"
+          @click="submitRefund"
+        >
+          <span v-if="submitting" class="btn-spinner" aria-label="退款处理中"></span>
+          {{ submitting ? '退款处理中…' : '确认退款（需授权）' }}
+        </button>
+      </div>
+    </section>
   </main>
 </template>

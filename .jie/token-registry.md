@@ -9,3 +9,4 @@ android_src: Android/ui/src/styles/tokens.css
 + --user-menu-min-width: 168px（账户下拉菜单最小宽，窄侧栏右缘弹出）
 + --nav-icon-pos/product/tables/member/refund/order/report/settings（侧栏图标 8 个功能色，青绿底上亮色映射）
 + --sidebar-account-size: 36px（窄侧栏底部圆形头像入口，双端同源）
++ --dtp-panel-max: 560px / --dtp-month-min: 240px / --dtp-day-size: 30px（日期面板双月折行与日格尺寸，双端同源）

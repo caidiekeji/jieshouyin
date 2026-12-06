@@ -379,6 +379,9 @@
   --layout-staff-card-max: 760px;
   /* 工具栏搜索框最小宽：防止按钮挤压输入框到不可用 */
   --control-search-min-width: 200px;
+  /* 日期区间面板：单月触屏版仍沿用触控热区，面板宽度不超过视口 */
+  --dtp-panel-max: 560px;
+  --dtp-month-min: 240px;
 
   --control-input-sm-width: 80px;
   /* 中等宽度输入（金额/编号等短字段）：独立行内字段，不随容器拉伸 */

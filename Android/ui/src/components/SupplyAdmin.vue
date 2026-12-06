@@ -436,7 +436,7 @@ onMounted(() => {
         <button class="btn primary" @click="showCreatePo = !showCreatePo">新建采购单</button>
       </div>
 
-      <div v-if="showSupplier" class="card">
+      <div v-if="showSupplier" class="data-section">
         <h3>供应商</h3>
         <div class="chip-row">
           <span v-for="s in suppliers" :key="s.supplier_id" class="chip">
@@ -451,7 +451,7 @@ onMounted(() => {
         </div>
       </div>
 
-      <div v-if="showCreatePo" class="card">
+      <div v-if="showCreatePo" class="data-section">
         <h3>新建采购单</h3>
         <div class="form-row mb-2">
           <select v-model="poSupplierId" class="input">
@@ -483,7 +483,7 @@ onMounted(() => {
         <button class="btn primary" @click="submitPo">创建采购单</button>
       </div>
 
-      <div class="card">
+      <div class="data-section">
         <h3>采购单</h3>
         <!-- 触屏卡片化：单号 + 状态进标题行，验收按钮整宽 -->
         <div class="tcard-list">
@@ -502,7 +502,7 @@ onMounted(() => {
         </div>
       </div>
 
-      <div v-if="receivePo" class="card">
+      <div v-if="receivePo" class="data-section">
         <h3>验收：{{ receivePo }}</h3>
         <table class="tbl">
           <thead><tr><th>商品</th><th class="num-cell">订购</th><th class="num-cell">已收</th><th class="num-cell">本次实收</th></tr></thead>
@@ -531,7 +531,7 @@ onMounted(() => {
         <span class="muted small">全范围 = 在库未售商品 + 冻结库存（待处理报损）</span>
       </div>
 
-      <div v-if="showCreateSt" class="card">
+      <div v-if="showCreateSt" class="data-section">
         <h3>新建盘点任务</h3>
         <div class="form-row mb-2">
           <input v-model="stSearch" class="input" placeholder="搜索商品加入盘点" @keyup.enter="searchForSt" />
@@ -549,7 +549,7 @@ onMounted(() => {
         <button class="btn primary" @click="submitSt">创建任务</button>
       </div>
 
-      <div class="card">
+      <div class="data-section">
         <h3>盘点任务</h3>
         <!-- 触屏卡片化：任务号 + 状态进标题行，录实盘/审批按钮整宽 -->
         <div class="tcard-list">
@@ -569,7 +569,7 @@ onMounted(() => {
         </div>
       </div>
 
-      <div v-if="countTask" class="card">
+      <div v-if="countTask" class="data-section">
         <h3>录实盘：{{ countTask }}</h3>
         <p class="muted small">账面 = 期初 + 入库 − 出库 − 已确认报损 ± 调整 − 待处理报损冻结。点商品名可看构成。</p>
         <table class="tbl">
@@ -582,7 +582,7 @@ onMounted(() => {
             </tr>
           </tbody>
         </table>
-        <div v-if="breakdownSku !== null && breakdown" class="card breakdown-card">
+        <div v-if="breakdownSku !== null && breakdown" class="data-section breakdown-card">
           <h4>账面构成 · SKU {{ breakdownSku }}</h4>
           <p class="muted small">期初 {{ breakdown.opening }} ＋ 入库 {{ breakdown.purchase_in }} − 出库 {{ Math.abs(breakdown.outbound) }} − 已确认报损 {{ Math.abs(breakdown.confirmed_loss) }} ± 调整 {{ breakdown.adjustment }} − 待处理报损 {{ breakdown.pending_loss }} ＝ <strong>{{ breakdown.book_qty }}</strong></p>
           <button class="btn btn-sm ghost" @click="breakdownSku = null">收起</button>
@@ -593,7 +593,7 @@ onMounted(() => {
         </div>
       </div>
 
-      <div v-if="approveTask" class="card">
+      <div v-if="approveTask" class="data-section">
         <h3>审批调账：{{ approveTask }}</h3>
         <table class="tbl">
           <thead><tr><th>商品</th><th class="num-cell">账面</th><th class="num-cell">实盘</th><th class="num-cell">差异</th></tr></thead>
@@ -620,7 +620,7 @@ onMounted(() => {
         <span class="muted small">待处理报损冻结库存，确认后才写报损流水扣减</span>
       </div>
 
-      <div v-if="showCreateLoss" class="card">
+      <div v-if="showCreateLoss" class="data-section">
         <h3>新建报损单</h3>
         <div class="form-row mb-2">
           <input v-model="lossSearch" class="input" placeholder="搜索商品加入报损" @keyup.enter="searchForLoss" />
@@ -646,7 +646,7 @@ onMounted(() => {
         <button class="btn primary" @click="submitLoss">创建报损单</button>
       </div>
 
-      <div class="card">
+      <div class="data-section">
         <h3>报损单</h3>
         <table class="tbl">
           <thead>
@@ -671,7 +671,7 @@ onMounted(() => {
         </table>
       </div>
 
-      <div v-if="lossDetail" class="card">
+      <div v-if="lossDetail" class="data-section">
         <h3>报损明细：{{ lossDetail }}</h3>
         <table class="tbl">
           <thead><tr><th>商品</th><th class="num-cell">数量</th><th>原因</th></tr></thead>

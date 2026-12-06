@@ -885,12 +885,23 @@ h2 { font-size: var(--font-lg); }
 .form-row .input { flex: 1; min-width: var(--control-search-min-width); }
 .form-grid {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--layout-form-col-min), 1fr));
-  gap: var(--space-3); margin-bottom: var(--space-3);
+  gap: var(--space-5) var(--space-5); margin-bottom: var(--space-0);
 }
 .form-grid label {
-  display: flex; flex-direction: column; gap: var(--space-1);
-  font-size: var(--font-xs); color: var(--muted);
+  display: flex; flex-direction: column; gap: var(--space-2);
+  font-size: var(--font-xs); color: var(--text-muted);
 }
+.form-grid .input { width: 100%; }
+/* 表单分区：顶细线 + 留白，替代白卡；触屏端字段间距略收，仍保持拇指可点 */
+.form-section { padding: var(--space-5) var(--space-0) var(--space-6); border-top: var(--border-width) solid var(--border); }
+.form-section:first-of-type { padding-top: var(--space-0); border-top: none; }
+.form-section > h3, .form-section > h4 { margin: var(--space-0) var(--space-0) var(--space-4); font-size: var(--font-md); font-weight: 600; }
+.form-actions {
+  display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap;
+  margin-top: var(--space-5); padding-top: var(--space-4);
+  border-top: var(--border-width) solid var(--border);
+}
+.form-actions .btn { min-width: var(--btn-action-min-width); }
 /* 勾选/开关控件已组件化（Checkbox.vue / Switch.vue），不再保留 .checkbox-label 工具类 */
 .chip-row { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-2); }
 .chip {
@@ -913,9 +924,8 @@ h2 { font-size: var(--font-lg); }
 /* 空态卡片：比整张空 card 轻量，图标 + 引导语居中，避免大片无效留白 */
 .empty-state-card {
   display: flex; flex-direction: column; align-items: center; gap: var(--space-3);
-  padding: var(--space-10) var(--space-4);
-  border: var(--border-width) dashed var(--border-strong);
-  border-radius: var(--radius-md);
+  padding: var(--space-10) var(--space-0);
+  border-top: var(--border-width) solid var(--border);
   color: var(--text-muted); font-size: var(--font-sm); text-align: center;
 }
 .empty-state-card p { margin: var(--space-0); }
@@ -1056,8 +1066,8 @@ h2 { font-size: var(--font-lg); }
 .config-key { min-width: var(--layout-pay-label-width); font-size: var(--font-sm); color: var(--text-muted); }
 /* 配置项按「说明 / 控件」两行排布：标签在上、控件在下，说明永远跟在标题下 */
 .config-row-stacked {
-  flex-direction: column; align-items: stretch; gap: var(--space-1);
-  padding-bottom: var(--space-3); border-bottom: var(--border-width) solid var(--border);
+  flex-direction: column; align-items: stretch; gap: var(--space-2);
+  padding-bottom: var(--space-4); border-bottom: var(--border-width) solid var(--border);
 }
 .config-row-stacked:last-of-type { border-bottom: none; }
 .config-label { display: flex; flex-direction: column; gap: var(--space-0_5); }
@@ -1197,10 +1207,8 @@ h2 { font-size: var(--font-lg); }
 .lock-card {
   width: var(--layout-auth-width); max-width: 92vw;
   display: flex; flex-direction: column; align-items: center; gap: var(--space-3);
-  padding: var(--space-6); text-align: center;
-  background: var(--panel); color: var(--text);
-  border: var(--border-width) solid var(--border-strong);
-  border-radius: var(--radius-md); box-shadow: var(--shadow-float);
+  padding: var(--space-8) var(--space-0); text-align: center;
+  border-top: var(--border-width) solid var(--border-strong); color: var(--text);
 }
 .lock-input { width: 100%; text-align: center; letter-spacing: 0.2em; }
 .err-text { color: var(--danger); font-size: var(--font-sm); margin: 0; }
@@ -1758,7 +1766,10 @@ input, textarea, select {
 .dtp-panel {
   position: absolute; top: calc(100% + var(--space-2)); left: 0; z-index: var(--z-popover);
   display: flex; flex-direction: column; gap: var(--space-3);
-  width: max-content; max-width: min(94vw, 480px);
+  width: min(94vw, var(--dtp-panel-max));
+  max-width: calc(100vw - var(--space-8));
+  max-height: calc(100vh - var(--space-12));
+  overflow-y: auto;
   padding: var(--space-3);
   background: var(--panel); color: var(--text);
   border: var(--border-width) solid var(--border);

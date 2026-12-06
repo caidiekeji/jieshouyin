@@ -342,58 +342,85 @@ onMounted(reload)
     <p v-if="okMsg" class="ok-msg">{{ okMsg }}</p>
 
     <!-- 新增/编辑共用同一张完整表单；计时行业（棋牌/养生）显示按时间计费的精简表单 -->
-    <div v-if="showCreate" class="card">
-      <h3>{{ editSku != null ? `编辑商品 · ${editingProduct?.name ?? ''}` : '新增商品' }}</h3>
+    <div v-if="showCreate">
+      <div class="data-section">
+        <h3>{{ editSku != null ? `编辑商品 · ${editingProduct?.name ?? ''}` : '新增商品' }}</h3>
+      </div>
       <!-- 计时行业：项目按时间计费，不计库存、无条码 -->
       <template v-if="timedIndustry">
-        <div class="form-grid">
-          <label>名称<input v-model="form.name" class="input" placeholder="如 棋牌房费 / 按摩理疗" /></label>
-          <label>分类
-            <select v-model="form.categoryId" class="input">
-              <option v-for="c in categories" :key="c.category_id" :value="c.category_id">{{ c.name }}</option>
-            </select>
-          </label>
-          <label>单价（元）<input v-model="form.salePrice" class="input" placeholder="如 20.00" /></label>
-          <label>计价单位
-            <select v-model="form.unit" class="input">
-              <option v-for="u in TIMED_UNITS" :key="u" :value="u">{{ u }}</option>
-            </select>
-          </label>
-          <label>会员价（元）<input v-model="form.memberPrice" class="input" placeholder="可选" /></label>
-          <Checkbox :model-value="true" disabled label="计时/服务项目（不计库存）" />
-        </div>
+        <section class="form-section">
+          <h4>基础信息</h4>
+          <div class="form-grid">
+            <label>名称<input v-model="form.name" class="input" placeholder="如 棋牌房费 / 按摩理疗" /></label>
+            <label>分类
+              <select v-model="form.categoryId" class="input">
+                <option v-for="c in categories" :key="c.category_id" :value="c.category_id">{{ c.name }}</option>
+              </select>
+            </label>
+          </div>
+        </section>
+        <section class="form-section">
+          <h4>价格</h4>
+          <div class="form-grid">
+            <label>单价（元）<input v-model="form.salePrice" class="input" placeholder="如 20.00" /></label>
+            <label>计价单位
+              <select v-model="form.unit" class="input">
+                <option v-for="u in TIMED_UNITS" :key="u" :value="u">{{ u }}</option>
+              </select>
+            </label>
+            <label>会员价（元）<input v-model="form.memberPrice" class="input" placeholder="可选" /></label>
+          </div>
+        </section>
       </template>
-      <!-- 零售行业：完整商品档案 -->
-      <div v-else class="form-grid">
-        <label>名称<input v-model="form.name" class="input" placeholder="商品名称" /></label>
-        <label>条码<input v-model="form.barcode" class="input" placeholder="条码（称重商品可留空）" /></label>
-        <label>店内码（称重必填）<input v-model="form.instoreCode" class="input" placeholder="5 位店内商品代码" /></label>
-        <label>分类
-          <select v-model="form.categoryId" class="input">
-            <option v-for="c in categories" :key="c.category_id" :value="c.category_id">{{ c.name }}</option>
-          </select>
-        </label>
-        <label>单位<input v-model="form.unit" class="input" /></label>
-        <label>售价（{{ form.isWeighed ? '元/千克' : '元' }}）<input v-model="form.salePrice" class="input" placeholder="如 3.50" /></label>
-        <label>会员价（元）<input v-model="form.memberPrice" class="input" placeholder="可选" /></label>
-        <label>成本（元）<input v-model="form.costPrice" class="input" placeholder="如 2.10" /></label>
-        <label>期初库存<input v-model.number="form.initialQty" class="input" type="number" min="0" :disabled="form.isService || editSku != null" /></label>
-        <label>库存预警值<input v-model.number="form.alertQty" class="input" type="number" min="0" :disabled="form.isService" /></label>
-        <Checkbox
-          v-model="form.isService"
-          :disabled="editSku != null"
-          label="服务项目（不计库存）"
-          @change="onServiceToggle"
-        />
-        <Checkbox v-model="form.isWeighed" :disabled="form.isService" label="称重商品（按千克计价）" />
-      </div>
-      <div class="form-grid">
-        <label>商品图片（本地文件）
-          <input class="input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" @change="pickCreateImage" />
-        </label>
-        <label>商品图片（在线地址）<input v-model="form.imageUrl" class="input" placeholder="https://…（可选）" /></label>
-      </div>
-      <div class="op-form">
+      <!-- 零售行业：完整商品档案按基础信息/价格/库存属性分组 -->
+      <template v-else>
+        <section class="form-section">
+          <h4>基础信息</h4>
+          <div class="form-grid">
+            <label>名称<input v-model="form.name" class="input" placeholder="商品名称" /></label>
+            <label>条码<input v-model="form.barcode" class="input" placeholder="条码（称重商品可留空）" /></label>
+            <label>店内码（称重必填）<input v-model="form.instoreCode" class="input" placeholder="5 位店内商品代码" /></label>
+            <label>分类
+              <select v-model="form.categoryId" class="input">
+                <option v-for="c in categories" :key="c.category_id" :value="c.category_id">{{ c.name }}</option>
+              </select>
+            </label>
+            <label>单位<input v-model="form.unit" class="input" /></label>
+          </div>
+        </section>
+        <section class="form-section">
+          <h4>价格</h4>
+          <div class="form-grid">
+            <label>售价（{{ form.isWeighed ? '元/千克' : '元' }}）<input v-model="form.salePrice" class="input" placeholder="如 3.50" /></label>
+            <label>会员价（元）<input v-model="form.memberPrice" class="input" placeholder="可选" /></label>
+            <label>成本（元）<input v-model="form.costPrice" class="input" placeholder="如 2.10" /></label>
+          </div>
+        </section>
+        <section class="form-section">
+          <h4>库存与属性</h4>
+          <div class="form-grid">
+            <label>期初库存<input v-model.number="form.initialQty" class="input" type="number" min="0" :disabled="form.isService || editSku != null" /></label>
+            <label>库存预警值<input v-model.number="form.alertQty" class="input" type="number" min="0" :disabled="form.isService" /></label>
+            <Checkbox
+              v-model="form.isService"
+              :disabled="editSku != null"
+              label="服务项目（不计库存）"
+              @change="onServiceToggle"
+            />
+            <Checkbox v-model="form.isWeighed" :disabled="form.isService" label="称重商品（按千克计价）" />
+          </div>
+        </section>
+      </template>
+      <section class="form-section">
+        <h4>商品图片</h4>
+        <div class="form-grid">
+          <label>本地文件
+            <input class="input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" @change="pickCreateImage" />
+          </label>
+          <label>在线地址<input v-model="form.imageUrl" class="input" placeholder="https://…（可选）" /></label>
+        </div>
+      </section>
+      <div class="form-actions">
         <button class="btn primary" @click="submitProduct">{{ editSku != null ? '保存修改' : '创建商品' }}</button>
         <button class="btn ghost" @click="closeForm">取消</button>
       </div>
@@ -439,7 +466,7 @@ onMounted(reload)
       <div v-if="products.length === 0" class="empty">暂无商品，点击上方「新增商品」创建第一个商品</div>
     </div>
 
-    <div v-if="imageSku != null" class="card">
+    <div v-if="imageSku != null" class="data-section">
       <h3>商品图片（SKU {{ imageSku }}）</h3>
       <div class="form-grid">
         <label>上传本地图片<input class="input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" @change="uploadImage" /></label>
@@ -451,7 +478,7 @@ onMounted(reload)
       </div>
     </div>
 
-    <div v-if="adjustSku != null" class="card">
+    <div v-if="adjustSku != null" class="data-section">
       <h3>库存调整（SKU {{ adjustSku }}）</h3>
       <div class="form-row">
         <input v-model="adjustQty" class="input" type="number" placeholder="变化数量（正数盘盈，负数盘亏），如 5 或 -3" />
