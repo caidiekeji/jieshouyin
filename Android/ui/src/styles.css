@@ -180,7 +180,11 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
   margin: var(--space-0);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
+  /* 说明条底色 --surface-subtle 在页面底 --bg 上只有 1.04:1，浅色主题下等于隐形，
+     却没有像瓦片/输入框那样有 1px 描边兜底——「条」的语义丢失，视觉上只剩一行飘字。
+     补同一条 1px 描边语言，让它在两种主题下都能读作一条信息带 */
   background: var(--surface-subtle);
+  border: var(--border-width) solid var(--border);
   color: var(--text-muted); font-size: var(--font-sm);
 }
 .auth-context strong { color: var(--text-brand); flex: none; }
