@@ -8,7 +8,7 @@ const {
   ICON_SIZE, view, onboarding, authStep, needAdmin, storeProfile, industries,
   pendingIndustry, storeNameDraft, activateToken, activateError,
   adminUser, adminPass,
-  loginUser, loginPass, loginError, needsActivation,
+  loginUser, loginPass, loginError, needsActivation, authBusy,
   finishIndustrySetup, submitActivateOnline, openOfficialSite, enterTrial,
   submitAdmin, submitLogin,
 } = ctx
@@ -69,8 +69,9 @@ const pickedIndustry = computed(
           <span class="field-label">店名</span>
           <input v-model="storeNameDraft" class="input" placeholder="如 城南生活超市" maxlength="30" />
         </label>
-        <button class="btn primary auth-cta" @click="finishIndustrySetup">
-          {{ needsActivation ? '下一步：激活设备' : '进入收银' }}
+        <button class="btn primary auth-cta" :disabled="authBusy" @click="finishIndustrySetup">
+          <span v-if="authBusy" class="btn-spinner" role="status" aria-label="保存中"></span>
+          {{ authBusy ? '保存中…' : needsActivation ? '下一步：激活设备' : '进入收银' }}
         </button>
       </div>
     </div>
@@ -103,7 +104,10 @@ const pickedIndustry = computed(
           />
         </label>
         <p v-if="activateError" class="form-error"><Icon name="alert" :size="ICON_SIZE.sm" />{{ activateError }}</p>
-        <button class="btn primary auth-cta" @click="submitActivateOnline">激活设备</button>
+        <button class="btn primary auth-cta" :disabled="authBusy" @click="submitActivateOnline">
+          <span v-if="authBusy" class="btn-spinner" role="status" aria-label="激活中"></span>
+          {{ authBusy ? '激活中…' : '激活设备' }}
+        </button>
         <div class="auth-secondary">
           <button class="btn" @click="enterTrial">试用15天</button>
           <button class="btn" @click="openOfficialSite">免费获取激活码</button>
@@ -135,7 +139,10 @@ const pickedIndustry = computed(
             <input v-model="adminPass" type="password" class="input" placeholder="至少 8 位，含字母和数字" @keyup.enter="submitAdmin" />
           </label>
           <p v-if="loginError" class="form-error"><Icon name="alert" :size="ICON_SIZE.sm" />{{ loginError }}</p>
-          <button class="btn primary auth-cta" @click="submitAdmin">创建管理员账号</button>
+          <button class="btn primary auth-cta" :disabled="authBusy" @click="submitAdmin">
+            <span v-if="authBusy" class="btn-spinner" role="status" aria-label="创建中"></span>
+            {{ authBusy ? '创建中…' : '创建管理员账号' }}
+          </button>
         </template>
         <template v-else>
           <label class="field">
@@ -147,7 +154,10 @@ const pickedIndustry = computed(
             <input v-model="loginPass" type="password" class="input" placeholder="密码" @keyup.enter="submitLogin" />
           </label>
           <p v-if="loginError" class="form-error"><Icon name="alert" :size="ICON_SIZE.sm" />{{ loginError }}</p>
-          <button class="btn primary auth-cta" @click="submitLogin">登录</button>
+          <button class="btn primary auth-cta" :disabled="authBusy" @click="submitLogin">
+            <span v-if="authBusy" class="btn-spinner" role="status" aria-label="登录中"></span>
+            {{ authBusy ? '登录中…' : '登录' }}
+          </button>
         </template>
       </div>
     </div>

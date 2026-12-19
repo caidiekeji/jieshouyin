@@ -247,6 +247,11 @@ h2 { font-size: var(--font-lg); }
 .btn.primary:hover { background: var(--brand-fill-hover); border-color: var(--brand-fill-hover); }
 .btn.ghost { background: transparent; border-color: transparent; color: var(--text-brand); }
 .btn.full { width: 100%; }
+/* 禁用态：全站多处用 :disabled 绑「加载中/条件不足」，原先没有样式——
+   禁用按钮与可用按钮长得一模一样，还会继续响应 hover 描边 */
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn:disabled:hover { border-color: var(--border); }
+.btn.primary:disabled:hover { background: var(--brand-fill); border-color: var(--brand-fill); }
 .link { background: none; border: none; color: var(--text); cursor: pointer; }
 .link:hover { text-decoration: underline; }
 /* 交互控件统一键盘焦点反馈；已有独立 focus-visible 规则的组件不在此列 */
@@ -490,7 +495,8 @@ article.scene-card > .scene-foot { margin-top: auto; }
 /* 按钮内加载：与文字同行，宽度由文字撑开防抖 */
 .btn-spinner {
   width: var(--control-inline-spinner-size); height: var(--control-inline-spinner-size);
-  border: 2px solid var(--brand-contrast);
+  /* 跟随按钮文字色：次级按钮是浅底，原先取 --brand-contrast 白字会整环隐身 */
+  border: 2px solid currentColor;
   border-top-color: transparent;
   border-radius: var(--radius-circle);
   animation: spin var(--duration-spin) linear infinite;

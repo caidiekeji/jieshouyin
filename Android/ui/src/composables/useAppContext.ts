@@ -21,7 +21,7 @@ const opsRefs = storeToRefs(ops)
 
 const {
   view, goodsTab, bootError, license, needAdmin, onboarding, activationPending,
-  adminUser, adminPass, loginUser, loginPass, loginError,
+  adminUser, adminPass, loginUser, loginPass, loginError, authBusy,
   activateToken, activateError, renewMode, activateMode, activateCustomer,
   activationServiceReachable, probingService, theme, printAuto, currentUser, currentRole,
   lockCode, lockCodeDraft, lockSetupOpen, locked, lockInput, lockError,
@@ -277,6 +277,7 @@ const goProducts = () => app.goProducts()
     applyPaymentCode,
     applyTheme,
     atLeast,
+    authBusy,
     authDialog,
     authError,
     authPass,

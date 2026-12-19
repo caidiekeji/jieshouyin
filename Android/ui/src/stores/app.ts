@@ -68,6 +68,8 @@ export const useAppStore = defineStore('app', {
     loginError: '',
     activateToken: '',
     activateError: '',
+    /* 认证提交进行中：置位期间主按钮禁用，防重复提交（激活码重复提交会二次核销） */
+    authBusy: false,
     renewMode: false,
     activateMode: 'online' as 'online' | 'offline',
     activateCustomer: '',
@@ -254,6 +256,7 @@ export const useAppStore = defineStore('app', {
       }
     },
     async finishIndustrySetup() {
+      if (this.authBusy) return
       if (!this.pendingIndustry) {
         this.showToast('请选择经营行业', true)
         return
@@ -262,6 +265,7 @@ export const useAppStore = defineStore('app', {
         this.showToast('请填写店名', true)
         return
       }
+      this.authBusy = true
       try {
         if (this.pendingIndustry !== this.storeProfile?.industry) {
           this.storeProfile = await api.selectIndustry(this.pendingIndustry)
@@ -279,6 +283,8 @@ export const useAppStore = defineStore('app', {
         }
       } catch (e) {
         this.showToast(String(e), true)
+      } finally {
+        this.authBusy = false
       }
     },
     gotoRefund(orderNo?: string) {
@@ -315,11 +321,13 @@ export const useAppStore = defineStore('app', {
       }
     },
     async submitActivateOnline() {
+      if (this.authBusy) return
       this.activateError = ''
       if (!this.activateToken.trim()) {
         this.activateError = '请输入激活码'
         return
       }
+      this.authBusy = true
       try {
         this.license = await api.activateOnline(
           this.activateToken.trim(),
@@ -338,6 +346,8 @@ export const useAppStore = defineStore('app', {
       } catch (e) {
         this.activationServiceReachable = false
         this.activateError = String(e)
+      } finally {
+        this.authBusy = false
       }
     },
     /** 设置页内激活：仅更新授权状态与提示，不切换视图（区别于首次启动的 submitActivateOnline）。 */
@@ -424,7 +434,9 @@ export const useAppStore = defineStore('app', {
       await this.restoreCurrentShift()
     },
     async submitAdmin() {
+      if (this.authBusy) return
       this.loginError = ''
+      this.authBusy = true
       try {
         await api.initAdmin(this.adminUser, this.adminPass)
         this.needAdmin = false
@@ -437,10 +449,14 @@ export const useAppStore = defineStore('app', {
         this.showToast('管理员已创建，请使用该账号登录')
       } catch (e) {
         this.loginError = String(e)
+      } finally {
+        this.authBusy = false
       }
     },
     async submitLogin() {
+      if (this.authBusy) return
       this.loginError = ''
+      this.authBusy = true
       try {
         const session = await api.login(this.loginUser, this.loginPass)
         this.currentRole = this.normalizeRole(session.role_name)
@@ -448,6 +464,8 @@ export const useAppStore = defineStore('app', {
         await this.routeAfterLogin()
       } catch (e) {
         this.loginError = String(e)
+      } finally {
+        this.authBusy = false
       }
     },
     enterTrial() {
