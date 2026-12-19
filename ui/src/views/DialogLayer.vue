@@ -201,7 +201,10 @@ const {
       <!-- 锁机码锁屏：离岗锁屏或隐藏到托盘时覆盖整个界面 -->
       <div v-if="locked" class="lock-overlay">
         <div class="lock-card">
-          <h2>收银台已锁定</h2>
+          <span class="auth-logo-plate">
+            <img src="/logo.png" class="auth-logo" alt="贝来" />
+          </span>
+          <h2 class="auth-title">收银台已锁定</h2>
           <input
             v-model="lockInput"
             class="input mono lock-input"
@@ -209,8 +212,8 @@ const {
             placeholder="输入锁机码"
             @keyup.enter="unlock"
           />
-          <p v-if="lockError" class="error">{{ lockError }}</p>
-          <button class="btn primary" @click="unlock">解锁</button>
+          <p v-if="lockError" class="form-error"><Icon name="alert" :size="ICON_SIZE.sm" />{{ lockError }}</p>
+          <button class="btn primary auth-cta" @click="unlock">解锁</button>
         </div>
       </div>
 

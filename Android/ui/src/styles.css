@@ -39,6 +39,16 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
   gap: var(--space-3);
   padding: var(--space-4);
 }
+/* 动效降级：系统开启「减少动态效果」时，旋转与过渡压到不可感知——
+   认证启动页的 spinner 也在内，避免晕动症用户被迫盯持续旋转 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 .spinner {
   width: var(--control-spinner-size);
   height: var(--control-spinner-size);
@@ -62,12 +72,49 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
 }
 /* 长单号/流水号在表格与只读字段内折行，不撑破卡片、不触发横向滚动条 */
 .tbl .mono, .field-value.mono { word-break: break-all; }
-/* 登录/激活卡片：容器留白大于组内间距——外层 28px、表单组间 16px，呼吸感优先 */
+/* ==========================================================================
+   认证四屏（启动/登录/选行业/激活）与锁机屏：统一比例尺
+   —— 四屏共用同一卡宽、同一控件高度、同一字号层级、同一品牌区结构。
+      改造前的失衡：卡宽 460↔760 跳变、控件高 34/39/50 三档、品牌区横竖翻转、
+      主 CTA 限宽 220px 居中而输入框满宽、标题字号由浏览器默认 h1 2em 决定。
+      移动端差异只体现在控件高度（48px 热区），结构与桌面端同源。
+   ========================================================================== */
+/* 卡体：外留白大于组内间距——容器 28px、组间 16px，呼吸感优先 */
 .auth-card {
   width: var(--layout-auth-width);
+  max-width: var(--layout-auth-width-max);
   display: flex; flex-direction: column; gap: var(--space-4);
   padding: var(--space-7);
 }
+/* 品牌区：横向锁定块（logo 底板 + 产品名 + 页面标题），四屏一致，
+   步骤切换时视觉锚点不跳；此前登录屏纵向居中、行业/激活屏横向，两屏之间翻转 */
+.auth-head {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: var(--border-width) solid var(--border);
+}
+.auth-head--plain { padding-bottom: var(--space-0); border-bottom: none; }
+/* 品牌底板：白底 logo 装进描边底板，暗色主题下是一枚白色图标块而非漂浮白方块。
+   底板尺寸 = logo + 内距 + 描边（全局 border-box，尺寸含内距与描边，缺一不可） */
+.auth-logo-plate {
+  flex: none;
+  display: grid; place-items: center;
+  width: calc(var(--control-auth-logo-size) + var(--space-2) + var(--border-width) * 2);
+  height: calc(var(--control-auth-logo-size) + var(--space-2) + var(--border-width) * 2);
+  padding: var(--space-1);
+  background: var(--brand-plate);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
+}
+.auth-logo {
+  width: var(--control-auth-logo-size);
+  height: var(--control-auth-logo-size);
+  border-radius: var(--radius-xs);
+  display: block;
+}
+.auth-head-text { display: flex; flex-direction: column; gap: var(--space-0_5); min-width: 0; }
+.auth-product { font-size: var(--font-auth-product); color: var(--text-muted); line-height: var(--line-tight); }
+.auth-title { font-size: var(--font-auth-title); font-weight: 600; line-height: var(--line-tight); }
 /* 首启四步进度：设置账号 → 登录 → 选择行业 → 激活 */
 .setup-steps { display: flex; align-items: center; gap: var(--space-1); }
 .setup-step {
@@ -76,7 +123,7 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
   color: var(--text-muted); font-size: var(--font-xs);
 }
 .setup-step-no {
-  width: 22px; height: 22px; flex: none;
+  width: var(--control-auth-step-size); height: var(--control-auth-step-size); flex: none;
   display: grid; place-items: center;
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius-circle);
@@ -86,46 +133,85 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
 .setup-step-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .setup-step.active { color: var(--text-brand); font-weight: 600; }
 .setup-step.active .setup-step-no {
-  border-color: var(--brand); background: var(--brand); color: var(--brand-contrast);
+  border-color: var(--brand-fill); background: var(--brand-fill); color: var(--brand-contrast);
 }
 .setup-step.done { color: var(--success-text); }
 .setup-step.done .setup-step-no {
   border-color: var(--success); background: var(--success-subtle); color: var(--success-text);
 }
-/* 行业选择页比登录卡片更宽：六个行业一屏三列，避免纵向拉长 */
-.industry-card { width: min(760px, 92vw); }
-.industry-card .industry-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.activate-context {
+/* 行业选择：两列紧凑瓦片（名称 + 单位），六项等高；
+   行业描述移到下方说明条——描述 16~32 字长短悬殊，塞进瓦片必然把行高撑得参差 */
+.industry-list {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2); margin: var(--space-0);
+}
+.industry-item {
   display: flex; align-items: center; gap: var(--space-2);
+  min-height: var(--control-auth-height);
+  padding: var(--space-2) var(--space-3);
+  text-align: left; cursor: pointer;
+  background: var(--panel); color: var(--text);
+  border: var(--border-width) solid var(--border); border-radius: var(--radius-sm);
+}
+.industry-item:hover { border-color: var(--brand-border); }
+.industry-item.active { border-color: var(--brand); background: var(--brand-subtle); }
+.industry-item .industry-name { font-size: var(--font-base); font-weight: 600; white-space: nowrap; }
+.industry-item .industry-unit {
+  margin-left: auto; flex: none;
+  padding: 0 var(--space-1);
+  border: var(--border-width) solid var(--border); border-radius: var(--radius-xs);
+  font-size: var(--font-2xs); color: var(--text-muted);
+}
+.industry-item.active .industry-unit { border-color: var(--brand-border); color: var(--text-brand); }
+/* 窄屏（≤400dp）：行业瓦片改单列——「名称 + 单位」在两列里会被挤到折行 */
+@media (max-width: 400px) {
+  .industry-list { grid-template-columns: 1fr; }
+  /* 首启步骤条：四段等分时每段只剩 ~40px，4 个汉字标签（48px）必然被 ellipsis 截断成
+     「设置账…」。窄屏改为「序号点 + 当前步名称」：其余步只留序号点，
+     移动端真正需要的只是「现在走到第几步」 */
+  .setup-step { flex: 0 0 auto; }
+  .setup-step.active { flex: 1 1 auto; justify-content: flex-start; }
+  .setup-step-label { display: none; }
+  .setup-step.active .setup-step-label { display: inline; }
+}
+/* 说明条：选行业屏的行业描述、激活屏的当前行业，共用同一条与同一字号底色 */
+.auth-context {
+  display: flex; align-items: flex-start; gap: var(--space-2);
   margin: var(--space-0);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
   background: var(--surface-subtle);
   color: var(--text-muted); font-size: var(--font-sm);
 }
-.activate-context strong { color: var(--text-brand); }
-.setup-back { align-self: center; font-size: var(--font-xs); }
-/* 登录品牌区：垂直居中排版，与表单之间拉开一组距离 */
-.auth-brand {
-  display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
-  text-align: center;
-  margin-bottom: var(--space-5);
+.auth-context strong { color: var(--text-brand); flex: none; }
+.auth-context span { min-width: 0; }
+/* 返回链接：触屏没有 hover，字号也小，按可点区域抬到手指尺度 */
+.setup-back {
+  align-self: center; font-size: var(--font-xs); color: var(--text-muted);
+  display: inline-flex; align-items: center;
+  min-height: var(--touch-target-min);
 }
-/* 认证页品牌：与顶栏同源的 BC logo（圆角方形，直角克制） */
-.auth-logo { width: var(--control-brandmark-lg-size); height: var(--control-brandmark-lg-size); border-radius: var(--radius-md); flex-shrink: 0; }
-.auth-brand .auth-logo { width: var(--control-brandmark-lg-size); height: var(--control-brandmark-lg-size); }
-.auth-brand h1 { font-size: var(--font-xl); }
 /* 表单字段：标签 + 控件成组，组内紧、组间松（.field-label 定义在通用区） */
 .field { display: flex; flex-direction: column; gap: var(--space-1); }
 .input-lg { padding: var(--space-3) var(--space-4); font-size: var(--font-md); }
-.btn-lg { padding: var(--space-3) var(--space-6); font-size: var(--font-md); }
-/* 认证页主按钮：不做整卡拉伸，居中限宽与表单比例协调 */
-.auth-card > .btn-lg {
-  align-self: center;
-  width: auto;
-  min-width: 220px;
-  max-width: 100%;
+/* 认证页输入框：与主按钮同高（触屏 48px），字号 16px 防聚焦缩放 */
+.auth-card .input {
+  min-height: var(--control-auth-height);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-md);
 }
+/* 认证页主按钮：整卡满宽，与输入框同一比例尺
+   （此前限宽 220px 居中，与满宽输入框上下并列时宽高比明显失调）
+   选择器带 .btn：通用 .btn 的 min-height 与本规则同特异性、且定义更靠后，
+   不加类名会被 34px 通用高度覆盖掉 */
+.btn.auth-cta {
+  width: 100%;
+  min-height: var(--control-auth-height);
+  font-size: var(--font-md); font-weight: 600;
+}
+/* 次级操作行：比主按钮矮一档，只承担「备用路径」，不与主 CTA 抢视觉权重 */
+.auth-secondary { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.auth-secondary .btn { min-height: var(--control-auth-secondary-height); font-size: var(--font-sm); }
 /* 表单错误：淡底 + 图标 + 文案，说清哪错了 */
 .form-error {
   display: flex; align-items: center; gap: var(--space-2);
@@ -136,14 +222,13 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
   padding: var(--space-2) var(--space-3);
   font-size: var(--font-sm);
 }
-/* 激活页极简布局：激活码输入行 + 两个并列操作按钮 */
+/* 设置页授权激活行：输入框与「立即激活」同高同行，行宽按 token 收窄，不撑开整卡 */
 .activate-code-row { display: flex; gap: var(--space-2); align-items: stretch; }
 .activate-code-row .input { flex: 1; min-width: 0; }
-.activate-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
 .card.wide { width: 100%; }
-.brand { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-1); }
-.brand .auth-logo { width: var(--control-brandmark-lg-size); height: var(--control-brandmark-lg-size); }
-.brand h1, h2, h3 { margin: var(--space-0); }
+/* 标题基线：清掉浏览器默认的 h1 2em 字号与 0.67em 内外边距，标题层级一律由 token 决定 */
+h1, h2, h3 { margin: var(--space-0); }
+h1 { font-size: var(--font-auth-title); font-weight: 600; line-height: var(--line-tight); }
 h2 { font-size: var(--font-lg); }
 .muted { color: var(--muted); }
 .small { font-size: var(--font-xs); }
@@ -175,8 +260,8 @@ h2 { font-size: var(--font-lg); }
   white-space: nowrap;
 }
 .btn:hover { border-color: var(--brand); }
-.btn.primary { background: var(--brand); color: var(--brand-contrast); border-color: var(--brand); }
-.btn.primary:hover { background: var(--brand-hover); }
+.btn.primary { background: var(--brand-fill); color: var(--brand-contrast); border-color: var(--brand-fill); }
+.btn.primary:hover { background: var(--brand-fill-hover); border-color: var(--brand-fill-hover); }
 .btn.ghost { background: transparent; border-color: transparent; color: var(--text-brand); }
 .btn.full { width: 100%; }
 .link { background: none; border: none; color: var(--text); cursor: pointer; }
@@ -464,7 +549,7 @@ article.scene-card > .scene-foot { margin-top: auto; }
   border-radius: 0; padding: var(--space-2) var(--space-3);
   white-space: nowrap; cursor: pointer; font-size: var(--font-sm);
 }
-.pos-cat.active { background: var(--brand); border-color: var(--brand); color: var(--brand-contrast); }
+.pos-cat.active { background: var(--brand-fill); border-color: var(--brand-fill); color: var(--brand-contrast); }
 .pos-grid {
   flex: 1; min-height: 0; overflow-y: auto;
   display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
@@ -544,7 +629,7 @@ article.scene-card > .scene-foot { margin-top: auto; }
 }
 .qty-input::-webkit-outer-spin-button, .qty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .badge {
-  background: var(--brand); color: var(--brand-contrast);
+  background: var(--brand-fill); color: var(--brand-contrast);
   border-radius: var(--radius-pill);
   padding: var(--space-0_5) var(--space-2);
   font-size: var(--font-xs);
@@ -675,7 +760,8 @@ article.scene-card > .scene-foot { margin-top: auto; }
   margin-top: var(--space-3); padding-top: var(--space-3);
   border-top: var(--border-width) solid var(--border);
 }
-.license-activate .activate-code-row { max-width: 420px; margin-top: var(--space-2); }
+/* 设置页授权激活行：输入框与「立即激活」同高同行，行宽按 token 收窄，不撑开整卡 */
+.license-activate .activate-code-row { max-width: var(--layout-activate-row-max); margin-top: var(--space-2); }
 .license-activate .activate-code-row .input { flex: 1; min-width: 0; }
 /* 小票设置工具条 + 高级模板折叠区 */
 .print-subtitle { margin: var(--space-0) 0 var(--space-2); font-size: var(--font-md); }
@@ -1086,22 +1172,7 @@ article.scene-card > .scene-foot { margin-top: auto; }
   margin-top: var(--space-3); padding-top: var(--space-3);
   border-top: var(--border-width) solid var(--border);
 }
-/* 行业选择：卡片式单选，每张卡片自述行业特征 */
-.industry-list {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--layout-form-col-min), 1fr));
-  gap: var(--space-3); margin-bottom: var(--space-3);
-}
-.industry-item {
-  display: flex; flex-direction: column; gap: var(--space-1); text-align: left;
-  padding: var(--space-3); cursor: pointer;
-  background: var(--surface-subtle); color: var(--text);
-  border: var(--border-width) solid var(--border); border-radius: var(--radius-md);
-}
-.industry-item:hover { border-color: var(--brand-border); }
-.industry-item.active {
-  border-color: var(--brand); background: var(--brand-subtle);
-}
-.industry-item strong { font-size: var(--font-md); }
+/* 行业选择：样式定义在认证段（统一比例尺），此处不再重复 */
 /* 价格竖排：原价与会员价上下对照（.price-stack 定义在收银商品区） */
 .price.member { color: var(--success-text); font-size: var(--font-sm); font-weight: 500; }
 /* 标签：分类与属性，可关闭可筛选的语义用淡底深字 */
@@ -1144,8 +1215,8 @@ article.scene-card > .scene-foot { margin-top: auto; }
 .btn--ui { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); height: var(--btn-h-md); padding: 0 var(--space-4); }
 .btn--ui.btn--sm { height: var(--btn-h-sm); padding: 0 var(--space-3); }
 .btn--ui.btn--lg { height: var(--btn-h-lg); padding: 0 var(--space-5); }
-.btn--ui.btn--primary { background: var(--brand); border-color: var(--brand); color: var(--brand-contrast); }
-.btn--ui.btn--primary:active:not(:disabled) { background: var(--brand-hover); border-color: var(--brand-hover); }
+.btn--ui.btn--primary { background: var(--brand-fill); border-color: var(--brand-fill); color: var(--brand-contrast); }
+.btn--ui.btn--primary:active:not(:disabled) { background: var(--brand-fill-hover); border-color: var(--brand-fill-hover); }
 .btn--ui.btn--ghost { background: var(--panel); border-color: var(--border); color: var(--text); }
 .btn--ui.btn--ghost:active:not(:disabled) { border-color: var(--brand); color: var(--text-brand); }
 .btn--ui.btn--danger { background: var(--panel); border-color: var(--danger); color: var(--danger); }
@@ -1208,13 +1279,24 @@ article.scene-card > .scene-foot { margin-top: auto; }
   backdrop-filter: blur(6px);
   display: flex; align-items: center; justify-content: center;
 }
+/* 锁机码锁屏：与认证四屏共用同一套比例尺（卡宽 460、控件高 48、标题 20） */
 .lock-card {
-  width: var(--layout-auth-width); max-width: 92vw;
+  width: var(--layout-auth-width); max-width: var(--layout-auth-width-max);
   display: flex; flex-direction: column; align-items: center; gap: var(--space-3);
-  padding: var(--space-8) var(--space-0); text-align: center;
-  border-top: var(--border-width) solid var(--border-strong); color: var(--text);
+  padding: var(--space-6); text-align: center;
+  /* 锁屏是覆盖全屏的浮层，必须自带底面：原先只有一条顶线，文字直接压在
+     半透明遮罩上，对比度随背后内容漂移（亮色主题 --text-muted 仅 1.41:1） */
+  background: var(--panel);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  color: var(--text);
 }
-.lock-input { width: 100%; text-align: center; letter-spacing: 0.2em; }
+.lock-input {
+  width: 100%; text-align: center; letter-spacing: 0.2em;
+  min-height: var(--control-auth-height);
+  font-size: var(--font-md);
+}
 .err-text { color: var(--danger); font-size: var(--font-sm); margin: 0; }
 .toast.err { background: var(--danger); color: var(--text-on-brand); }
 /* Native 支付弹窗内容体：二维码与单号居中（骨架归 UiModal，居中由内容体承担） */
@@ -1284,7 +1366,7 @@ input, textarea, select {
      否则导航/页签点完看起来像没生效 */
   .btn:not(.primary):not(.ghost):hover { border-color: var(--border); }
   .btn.ghost:hover { border-color: transparent; background: transparent; }
-  .btn.primary:hover { border-color: var(--brand); background: var(--brand); color: var(--brand-contrast); }
+  .btn.primary:hover { border-color: var(--brand-fill); background: var(--brand-fill); color: var(--brand-contrast); }
   .nav-rail-item:not(.active):hover { background: transparent; color: var(--text-muted); }
   .seg-btn:not(.active):hover, .segmented button:not(.active):hover,
   .report-nav-item:not(.active):hover { background: transparent; color: var(--text-muted); }
@@ -1293,7 +1375,7 @@ input, textarea, select {
   }
   .pos-card:hover, .product-item:hover { border-color: var(--border); background: var(--panel); }
   .pos-quick-chip:hover { border-color: var(--border); background: var(--surface-subtle); }
-  .industry-item:not(.active):hover { border-color: var(--border); background: var(--surface-subtle); }
+  .industry-item:not(.active):hover { border-color: var(--border); background: var(--panel); }
   .cash-key:hover { border-color: var(--border); background: var(--panel); }
   .scene-card:not(.active):hover { background: var(--scene-card); border-color: var(--scene-card-line); }
   .scene-card.occupied:hover { background: var(--scene-card-occupied); }
@@ -1460,7 +1542,7 @@ input, textarea, select {
     height: calc(var(--touch-target-min) + var(--space-1));
     padding: 0 var(--space-3);
     border: 0; border-radius: var(--radius-md);
-    background: var(--brand); color: var(--brand-contrast);
+    background: var(--brand-fill); color: var(--brand-contrast);
     font-size: var(--font-sm); font-weight: 600;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
@@ -1573,39 +1655,34 @@ input, textarea, select {
 
 /* 认证四屏（启动/登录/选行业/激活）手机横屏档 = 一屏全显，不靠滚动兜底：
    判据同分档体系（短边 ≤620px，宽度不限）。高度账（360dp 视口、可用 ~328dp）——
-   卡片内距 16 + 步骤条 18 + 品牌行 24 + 标题 20 + 行业两行三列 98 + 店名 58 +
-   主按钮 48 + 区块间距 28 ≈ 310dp，全中文正常字号下一屏放下；
+   卡片内距 16 + 步骤条 18 + 品牌行 32 + 行业两行三列 92 + 说明条 26 + 店名 62 +
+   主按钮 44 + 区块间距 24 ≈ 314dp，全中文正常字号下一屏放下；
    .center-screen 的滚动只作文本膨胀 1.5 倍等极端场景的最后保险。
-   手法：区块间距收至 4px、品牌行缩为 20px logo 单行、行业列表 3 列网格
-   （描述行隐藏，详情平板再看）、激活屏隐藏「返回上一步」链接（步骤条已示意进度）。 */
+   比例尺本身（logo 24 / 控件高 44 / 步骤点 18）已在 tokens.css 的横屏档收一档，
+   此处只调布局：区块间距收至 4px、行业列表改 3 列网格（6 项 2 行）、
+   说明条压一行、激活屏隐藏「返回上一步」链接（步骤条已示意进度）。 */
 @media (orientation: landscape) and (max-height: 620px) {
   .center-screen { padding: var(--space-1) var(--space-3); gap: var(--space-1); }
-  .auth-card { width: min(680px, 96vw); padding: var(--space-2); gap: var(--space-1); }
-  .auth-card h1, .auth-card h2 { font-size: var(--font-sm); line-height: 1.2; }
-  .industry-card { width: min(760px, 96vw); }
-  /* 行业 3 列 × 6 项 = 2 行，一屏放得下；描述详情只在平板/桌面档出现 */
-  .industry-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); margin-bottom: 0; }
-  .industry-item { padding: var(--space-1) var(--space-2); gap: 0; }
-  .industry-item strong { font-size: var(--font-sm); }
-  .industry-item .industry-desc { display: none; }
-  .industry-item .small { font-size: var(--font-2xs); line-height: 1.2; }
+  .auth-card { padding: var(--space-2); gap: var(--space-1); }
+  .auth-head { padding-bottom: var(--space-1); }
+  .auth-head-text { gap: var(--space-0); }
+  .auth-product { font-size: var(--font-2xs); }
+  .auth-title { font-size: var(--font-sm); }
+  /* 行业 3 列 × 6 项 = 2 行，一屏放得下 */
+  .industry-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); }
+  .industry-item { padding: var(--space-1) var(--space-2); }
+  .industry-item .industry-name { font-size: var(--font-sm); }
+  .industry-item .industry-unit { font-size: var(--font-2xs); }
   .setup-step { font-size: var(--font-2xs); }
-  .setup-step-no { width: 18px; height: 18px; font-size: var(--font-2xs); }
-  /* 品牌行：20px logo + 名称同行，不再占一个 56px 纵块 */
-  .auth-brand, .brand { flex-direction: row; align-items: center; text-align: left; gap: var(--space-1); margin-bottom: 0; }
-  .auth-brand .auth-logo, .brand .auth-logo { width: var(--space-5); height: var(--space-5); }
-  .auth-brand h1, .brand h1 { font-size: var(--font-sm); }
-  .brand { margin-bottom: 0; }
-  .brand h1 { font-size: var(--font-sm); }
-  .input-lg { padding: var(--space-1) var(--space-2); font-size: var(--font-base); min-height: calc(var(--touch-target-min) - var(--space-1)); }
   .field-label { font-size: var(--font-2xs); }
-  .activate-actions { gap: var(--space-1); }
-  .activate-actions .btn, .auth-card > .btn-lg { min-height: var(--touch-target-min); }
-  .activate-context { font-size: var(--font-2xs); margin: 0; }
+  .auth-card .input { padding: var(--space-1) var(--space-2); font-size: var(--font-base); }
+  .auth-cta { font-size: var(--font-base); }
+  .auth-secondary { gap: var(--space-1); }
+  .auth-secondary .btn { font-size: var(--font-xs); }
+  .auth-context { font-size: var(--font-2xs); padding: var(--space-1) var(--space-2); }
   /* 激活屏返回链接隐藏：步骤条已示意进度，省一行 */
   .setup-back { display: none; }
   .lock-card { padding: var(--space-3); gap: var(--space-1); }
-  .lock-card .auth-logo { width: var(--space-5); height: var(--space-5); }
 
   /* 商户凭据弹窗：字段两列网格，密钥 textarea 占满行——5 字段弹窗一屏全显 */
   .cred-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
@@ -1614,6 +1691,10 @@ input, textarea, select {
 
   /* 表单弹窗通用收紧：标题行与字段间距压档，配合 actions 钉底，弹窗内容一屏可达 */
   .modal-head h3 { font-size: var(--font-sm); }
+}
+/* 横屏且视口本身很窄（≤400dp）：行业瓦片回到单列，不与上面横屏三列规则打架 */
+@media (orientation: landscape) and (max-height: 620px) and (max-width: 400px) {
+  .industry-list { grid-template-columns: 1fr; }
 }
 
 /* 覆盖全屏的固定层（弹窗遮罩/锁机/toast）不继承 .app-root 的 safe-area padding，
@@ -1815,7 +1896,7 @@ input, textarea, select {
 }
 .dtp-day:not(.in-month) { color: var(--text-muted); opacity: 0.55; }
 .dtp-day:hover { background: var(--surface-subtle); }
-.dtp-day.edge { background: var(--brand); color: var(--brand-contrast); font-weight: 600; }
+.dtp-day.edge { background: var(--brand-fill); color: var(--brand-contrast); font-weight: 600; }
 .dtp-day.in-range { background: var(--brand-subtle); color: var(--text-brand); }
 .dtp-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .dtp-foot .btn { min-height: var(--touch-target-min); }

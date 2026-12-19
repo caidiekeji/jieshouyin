@@ -72,6 +72,10 @@
   /* 危险： destructive 动作与校验错误（Square critical #c01a1f） */
   --p-danger-50: #fdeded;
   --p-danger-100: #f6c9c9;
+  /* 补 100↔500 之间缺失的两级色阶：与 danger 族同色相(H≈0)、同饱和度(S≈70%)，
+     明度等距。暗色主题的错误文字需要中间调，才能在深红底 #3f0a0c 上达 4.5:1 */
+  --p-danger-300: #E25A5A;
+  --p-danger-400: #DA2F2F;
   --p-danger-500: #c01a1f;
   --p-danger-600: #9e1418;
   --p-danger-700: #7e1013;
@@ -79,6 +83,9 @@
 
   /* 成功： 完成态、正向结果（Square success #008060） */
   --p-success-50: #e8f5f1;
+  /* 补 50↔500 之间缺失的中间阶：同色相(H≈165°)，明度插值于两端之间；
+     暗色主题的成功文字需要它，才能在 #1a1a1a 面板上达 4.5:1（#008060 仅 3.53:1） */
+  --p-success-300: #12B088;
   --p-success-500: #008060;
   --p-success-600: #006650;
   --p-success-900: #0a3328;
@@ -242,7 +249,15 @@
   --brand-hover: var(--p-brand-500);
   --brand-subtle: var(--p-brand-50);
   --brand-border: var(--p-brand-300);
-  /* 品牌场合文字：用户裁决品牌底内文字统一白色（#ED3B2F 上白字 ≈3.99:1，达大字 3:1 档） */
+  /* 品牌底板色：logo 是白底 PNG，底板恒为白，暗色主题下也保持白色，
+     让蓝白 BC 标识在深色背景上是一枚「图标块」而不是漂浮的白方块 */
+  --brand-plate: var(--p-neutral-0);
+  /* 实底主色（primary 按钮 / 徽章 / 选中块 / 越界日）与描边用的 --brand 分开建模：
+     --brand #ED3B2F 属中间调，白字只有 3.99:1，不达正文 4.5:1；
+     实底下沉一档到 brand-700，白字升到 6.36:1 ✓ */
+  --brand-fill: var(--p-brand-700);
+  --brand-fill-hover: var(--p-brand-800);
+  /* 实底上的文字色（浅色主题：brand-700 底上的白字 6.36:1 ✓） */
   --brand-contrast: var(--p-ink-0);
   /* 品牌场合小字文字：brand-600 白底仅 ≈3.99:1 不达 4.5，小号文字（链接/价格/选中态）统一用 700 #b52920 ≈6.36:1；
      大号金额数字（≥20px 加粗）仍用 --brand 走大字 3:1 档 */
@@ -263,7 +278,7 @@
   --danger: var(--p-danger-500);
   --danger-hover: var(--p-danger-600);
   --danger-subtle: var(--p-danger-50);
-  --danger-border: var(--p-danger-100);
+  --danger-border: var(--p-danger-300);
   --success: var(--p-success-500);
   --success-text: var(--p-success-600);
   --success-subtle: var(--p-success-50);
@@ -310,7 +325,11 @@
   --brand-hover: var(--p-brand-300);
   --brand-subtle: var(--p-brand-900);
   --brand-border: var(--p-brand-700);
-  --brand-contrast: var(--p-ink-0);
+  /* 暗底实底主色：brand-400 #ff7a6d 属浅调，白字只有 2.54:1；
+     实底文字改用近黑墨 #101010 → 7.48:1 ✓，hover 到 brand-300 → 8.98:1 ✓ */
+  --brand-fill: var(--p-brand-400);
+  --brand-fill-hover: var(--p-brand-300);
+  --brand-contrast: var(--p-ink-900);
   /* 暗底小字：brand-300 #ff9589 对深底 ≈8.9:1 ✓ */
   --text-brand: var(--p-brand-300);
 
@@ -322,12 +341,16 @@
   --chrome-subtle: var(--p-teal-900);
 
   /* 语义色：文字色提亮，淡底转深色 */
-  --danger: var(--p-danger-500);
-  --danger-hover: var(--p-danger-600);
+  /* 暗底错误色：#c01a1f 在深红底 #3f0a0c 上只有 2.71:1，
+     文字提到 danger-300(4.60:1 ✓)，边框提到 danger-400(4.00:1 ✓) */
+  --danger: var(--p-danger-300);
+  --danger-hover: var(--p-danger-400);
   --danger-subtle: var(--p-danger-900);
-  --danger-border: var(--p-danger-700);
-  --success: var(--p-success-500);
-  --success-text: var(--p-success-500);
+  --danger-border: var(--p-danger-400);
+  /* 暗底成功色整体提到 300 阶：#008060 在 #1a1a1a 上仅 3.53:1，
+     #12B088 → 6.29:1 ✓（完成圈描边在 #0a3328 上也由 2.81 提到 5.00） */
+  --success: var(--p-success-300);
+  --success-text: var(--p-success-300);
   --success-subtle: var(--p-success-900);
   --warning: var(--p-warning-500);
   --warning-text: var(--p-warning-100);
@@ -347,7 +370,24 @@
   --layout-topbar-height: 56px;
   /* 侧栏菜单项高度：图标圆形底 40 + 文字 12 + 间距 4 + 上下留白，触控热区 ≥56px */
   --nav-item-height: 72px;
+  /* 决策指纹：D1=4 D2=1 D3=4 D4=1 · 任务=重构 · 证据=T2:代码,M3 / T3:4屏 · 性格=冷工具感认证流 · 规模=多页 · 锚点=对齐 */
+  /* ---------- 认证页统一比例尺（启动/登录/选行业/激活/锁机共用一套刻度） ----------
+     改造前四屏各行其是：卡宽 460↔760 跳变、控件高 34/39/50 三档、品牌区横竖翻转、
+     标题字号 20↔28 混用。改造后统一为「一卡宽 + 一控件高 + 一字号层级」，
+     跨屏切换不再跳版。 */
+  /* 认证卡宽：四屏同宽；窄窗按 92vw 收窄，不撑破视口 */
   --layout-auth-width: 460px;
+  --layout-auth-width-max: 92vw;
+  /* 设置页授权激活行的最大宽（此前是写在 CSS 里的裸值 420px） */
+  --layout-activate-row-max: 420px;
+  /* 认证页控件高度：输入框与主按钮同高（Android 触屏端抬到 48px） */
+  --control-auth-height: 44px;
+  /* 认证页次级按钮高度：比主按钮矮一档，避免次级操作与主 CTA 抢视觉权重 */
+  --control-auth-secondary-height: 36px;
+  /* 认证页品牌标识：白底 PNG 收进描边底板，暗色主题下不再是一块突兀白方块 */
+  --control-auth-logo-size: 40px;
+  /* 步骤条序号圆点直径 */
+  --control-auth-step-size: 22px;
   /* 弹窗基础最小宽：小弹窗不再被登录卡宽度顶宽 */
   --layout-modal-min: 400px;
   /* 账户下拉菜单最小宽：窄侧栏内展开后仍能容纳「修改密码」等菜单项 */
@@ -417,8 +457,6 @@
   --pos-touch-size: 44px;
   --pos-card-min-height: 96px;
   --control-spinner-size: 36px;
-  /* 登录页品牌标识：作为认证页面的视觉锚点 */
-  --control-brandmark-lg-size: 56px;
   /* 行内轻量加载指示：嵌在输入框/按钮里，16px 不抢内容 */
   --control-inline-spinner-size: 16px;
   --control-spinner-border-width: 3px;
@@ -458,6 +496,10 @@
   --font-xl: var(--p-font-xl);
   --font-kpi: var(--p-font-kpi);
   --font-2xl: var(--p-font-2xl);
+  /* 认证页字号层级：产品名 14 / 页面标题 20 / 区块标题 16；
+     四屏共用，标题不再由浏览器默认的 h1 2em 决定 */
+  --font-auth-product: var(--font-base);
+  --font-auth-title: var(--font-xl);
   --line-tight: var(--p-line-tight);
   --line-normal: var(--p-line-normal);
   --font-family: var(--p-font-sans);
